@@ -1,0 +1,20 @@
+{"id": "seed-01", "label": "scam", "family": "kyc", "text": "Dear SBI user, your YONO account will be suspended today due to pending PAN update. Click http://sbi-yono-pan.xyz to update now.", "source": "synthetic"}
+{"id": "seed-02", "label": "scam", "family": "kyc", "text": "HDFC BANK: Your NetBanking is blocked. Complete e-KYC within 2 hours at hdfc-kyc.top/verify or call 9123456780.", "source": "synthetic"}
+{"id": "seed-03", "label": "scam", "family": "kyc", "text": "Dear consumer your electricity will be disconnected tonight 9:30 pm because previous month bill was not updated. Please contact our electricity officer 7896541230 immediately.", "source": "synthetic"}
+{"id": "seed-04", "label": "scam", "family": "kyc", "text": "Your 9,450 HDFC credit card reward points will expire today. Redeem now: bit.ly/hdfc-rp", "source": "synthetic"}
+{"id": "seed-05", "label": "scam", "family": "kyc", "text": "Aapka Paytm KYC pending hai. Account band ho jayega. Turant is number par call karein 8899776655.", "source": "synthetic"}
+{"id": "seed-06", "label": "scam", "family": "upi", "text": "Hello sir, I sent Rs 3000 by mistake to your Google Pay. Please check and return the money, it was for my mother's hospital.", "source": "synthetic"}
+{"id": "seed-07", "label": "scam", "family": "upi", "text": "Congratulations! You have won Rs 15,00,000 in the Jio KBC lucky draw. To claim, pay the processing tax of Rs 12,500 to kbc.claim@ybl.", "source": "synthetic"}
+{"id": "seed-08", "label": "scam", "family": "upi", "text": "I am buying your sofa from OLX. I am sending a QR code, scan it and enter your UPI PIN to receive the advance amount of 8000.", "source": "synthetic"}
+{"id": "seed-09", "label": "scam", "family": "upi", "text": "PhonePe Cashback Rs 2,000 credited! Accept the request in your app to receive it in your bank account.", "source": "synthetic"}
+{"id": "seed-10", "label": "scam", "family": "upi", "text": "Your refund of Rs 1,499 for the cancelled Flipkart order is pending. Share the OTP sent to your phone to process the refund.", "source": "synthetic"}
+{"id": "seed-11", "label": "scam", "family": "adviser", "text": "Welcome to Stock Market Pro Club. Our SEBI registered mentor gives 100% accurate intraday calls. Join our VIP WhatsApp group: chat.whatsapp.com/K8xYz12", "source": "synthetic"}
+{"id": "seed-12", "label": "scam", "family": "adviser", "text": "Invest Rs 50,000 in our AI trading plan and get guaranteed 4% daily returns. Limited slots, register today.", "source": "synthetic"}
+{"id": "seed-13", "label": "scam", "family": "adviser", "text": "Download the ICS Global institutional trading app to get guaranteed IPO allotment and block deal shares at 30% discount.", "source": "synthetic"}
+{"id": "seed-14", "label": "scam", "family": "adviser", "text": "Hi, I'm Priya from Goldman Capital. Our professor's group made 300% this month. Join t.me/goldmanvipclub for free tips.", "source": "synthetic"}
+{"id": "seed-15", "label": "scam", "family": "adviser", "text": "USDT investment plan: deposit 10000 and earn 3% daily profit, withdraw anytime.", "source": "synthetic"}
+{"id": "seed-16", "label": "scam", "family": "loan_app", "text": "Instant personal loan up to 5 lakh in 10 minutes. No CIBIL, no documents. Download: http://cashnow-loan.xyz/app.apk", "source": "synthetic"}
+{"id": "seed-17", "label": "scam", "family": "loan_app", "text": "Congratulations your loan of Rs 3,00,000 is approved. Pay file charge Rs 2,499 to release the amount to your account.", "source": "synthetic"}
+{"id": "seed-18", "label": "scam", "family": "loan_app", "text": "Last warning. Repay Rs 8,700 today or we will send your morphed photos to all your contacts and relatives.", "source": "synthetic"}
+{"id": "seed-19", "label": "scam", "family": "loan_app", "text": "Bina documents loan chahiye? Turant loan paayein, sirf processing fee 999 jama karo.", "source": "synthetic"}
+{"id": "seed-20", "label": "scam", "family": "generic", "text": "This is a call from Mumbai Crime Branch. A parcel in your name with drugs was seized and an arrest warrant is issued. Do not tell anyone in your family.", "source": "synthetic"}

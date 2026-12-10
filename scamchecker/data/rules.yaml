@@ -1,0 +1,716 @@
+# Deterministic rule signals.
+#
+# Each rule fires when every condition it lists holds:
+#   any:    list of regexes, at least one must match (case-insensitive)
+#   all:    list of regex groups, each group must have a match
+#   entity: name of an entity predicate in core/rules.py (e.g. shortener_url)
+#   unless: list of regexes; if any matches, the rule does not fire
+# weight:  contribution to the score (Stage 3 maps scores to verdicts via scoring.yaml)
+# hard:    a hard signal forces at least "Suspicious"
+# examples.fire / examples.no_fire are run as tests (one of each is required).
+#
+# Rules marked "hi" in their id comments carry Hindi (Devanagari) and Hinglish variants.
+
+rules:
+  # ---------------------------------------------------------------- credentials (hi)
+  - id: otp_request
+    family: generic
+    weight: 3
+    hard: true
+    reason: It asks you to share an OTP. No bank, app or official will ever ask for your OTP.
+    any:
+      - '(share|send|tell|give|provide|forward|read out|batao|bata do|bhejo|bhej do|share karo|share kare|de do|dijiye)\W+(\w+\W+){0,6}(otp|one[- ]time password|verification code)'
+      - '(otp|one[- ]time password|verification code)\W+(\w+\W+){0,6}(share|send|tell|forward|batao|bata do|bhejo|bhej do|share karo|share kare|de do|dijiye|bataye|bhejiye)'
+      - 'ओटीपी\s*(\S+\s+){0,4}(बताएं|बताइए|भेजें|भेजो|शेयर)'
+    unless:
+      - '(do not|don.t|never|not to|mat|na)\s+(share|disclose|tell|batayen|batao|kare|karein)'
+      - 'is your (otp|one[- ]time password|verification code)'
+      - 'किसी के साथ (साझा|शेयर) न'
+    examples:
+      fire:
+        - Sir please share the OTP you just received to complete your KYC.
+        - Aapke phone par jo OTP aaya hai woh bata do, refund process ho jayega.
+        - ओटीपी हमें बताएं ताकि आपका खाता चालू रहे
+      no_fire:
+        - 482913 is your OTP for login. Do not share it with anyone. - HDFC Bank
+        - Never share your OTP with anyone, including bank staff.
+
+  - id: card_details_request
+    family: kyc
+    weight: 3
+    hard: true
+    reason: It asks for card details such as the CVV, expiry date or full card number.
+    any:
+      - '(share|send|enter|provide|confirm|tell|batao|bhejo)\W+(\w+\W+){0,6}(cvv|card number|expiry date|atm pin|card pin|debit card details|credit card details)'
+      - '(cvv|atm pin|card pin)\W+(\w+\W+){0,4}(share|send|batao|bhejo|enter)'
+    unless:
+      - '(do not|don.t|never|mat)\s+(share|disclose|enter)'
+    examples:
+      fire:
+        - To redeem points please share your card number, expiry date and CVV.
+        - Please confirm your debit card details to stop the block.
+      no_fire:
+        - Never share your CVV or card PIN with anyone.
+        - Your card ending 4321 was used for Rs 500 at Amazon.
+
+  - id: upi_pin_to_receive
+    family: upi
+    weight: 3
+    hard: true
+    reason: It says you must enter your UPI PIN or scan a QR code to receive money. A PIN is only ever needed to send money, never to receive it.
+    any:
+      - '(enter|put|type|daalo|dalo|dalein)\W+(\w+\W+){0,4}(upi )?pin\W+(\w+\W+){0,6}(receive|get|credit|claim|refund|paise milenge|paisa milega|prapt)'
+      - 'scan\W+(\w+\W+){0,4}(qr|code)\W+(\w+\W+){0,6}(receive|get|credit|claim|refund|cashback)'
+      - '(accept|approve)\W+(\w+\W+){0,4}(collect )?request\W+(\w+\W+){0,6}(receive|get|credit|claim|refund|cashback)'
+      - '(receive|get|claim)\W+(\w+\W+){0,6}(enter|put)\W+(\w+\W+){0,3}(upi )?pin'
+      - 'पिन\s*(\S+\s+){0,4}(डालें|डालो)\S*\s*(\S+\s+){0,6}(प्राप्त|मिलेंगे|मिलेगा)'
+    examples:
+      fire:
+        - Scan this QR code to receive Rs 5000 cashback in your account.
+        - Enter your UPI PIN to receive the payment for your OLX item.
+        - Just accept the collect request to get your refund.
+      no_fire:
+        - Never enter your UPI PIN to receive money.
+        - You have received Rs 500 from Rahul via UPI.
+    unless:
+      - '(never|do not|don.t|mat)\s+(enter|scan|accept)'
+
+  - id: remote_access_app
+    family: generic
+    weight: 3
+    hard: true
+    reason: It asks you to install a remote-access or screen-sharing app, which lets a stranger control your phone.
+    entity: remote_access_app
+    examples:
+      fire:
+        - Please download AnyDesk and tell me the 9 digit code so I can fix your refund.
+        - Install TeamViewer QuickSupport for KYC verification.
+      no_fire:
+        - Please download the official SBI YONO app from the Play Store.
+        - Our IT team will fix your laptop on Monday.
+
+  - id: share_screen
+    family: generic
+    weight: 2
+    reason: It asks you to share your screen, which exposes OTPs and passwords as they arrive.
+    any:
+      - 'share (your |the )?(mobile |phone )?screen'
+      - 'screen share (karo|kare|kijiye|on)'
+    examples:
+      fire:
+        - Sir please share your screen so I can guide you through the refund.
+        - Video call par screen share karo.
+      no_fire:
+        - The meeting slides are attached.
+        - Your screen time this week was 4 hours.
+
+  # ---------------------------------------------------------------- pressure (hi)
+  - id: urgency_deadline
+    family: generic
+    weight: 1.5
+    reason: It pushes you to act immediately or before a short deadline. Scammers rush people so they don't stop to check.
+    any:
+      - 'within (the next )?\d+\s*(hours?|hrs?|minutes?|mins?)'
+      - '\b(immediately|urgent(ly)?|right now|today only|last chance|final (notice|warning|reminder)|act now|expires? today|before midnight|tonight)\b'
+      - '\b(turant|abhi ke abhi|jaldi karo|aaj hi|aaj raat)\b'
+      - '(तुरंत|आज ही|अंतिम चेतावनी|जल्दी करें)'
+    examples:
+      fire:
+        - Update within 24 hours or your account will be closed.
+        - URGENT - final notice regarding your electricity bill.
+        - Turant update karein warna account band ho jayega.
+        - तुरंत अपडेट करें
+      no_fire:
+        - Your monthly statement for November is ready.
+        - Let's catch up next week.
+
+  - id: account_block_threat
+    family: kyc
+    weight: 2
+    reason: It threatens that your bank account, card or wallet will be blocked or suspended.
+    any:
+      - '(account|a/c|card|wallet|net ?banking|yono|sim|number)\W+(\w+\W+){0,5}(will be |has been |is |be )?(blocked|suspended|deactivated|frozen|closed|disabled|locked|band)'
+      - '(block|band|suspend|deactivate)\s+(ho jayega|ho jaayega|kar diya jayega|hone wala)'
+      - '(खाता|अकाउंट|कार्ड|सिम)\s*(\S+\s+){0,3}(बंद|ब्लॉक)'
+    examples:
+      fire:
+        - Dear customer your SBI account will be blocked today. Update PAN now.
+        - Aapka account block ho jayega, abhi KYC karein.
+        - आपका खाता बंद हो जाएगा
+      no_fire:
+        - Your card has been dispatched and will reach you in 3 days.
+        - Your Netflix subscription renews tomorrow.
+
+  - id: kyc_expiry
+    family: kyc
+    weight: 2.5
+    reason: It claims your KYC, PAN or Aadhaar link has expired or is pending and must be updated through a message. Banks don't do KYC through links in SMS or chat.
+    any:
+      - '(kyc|e-?kyc|pan( card)?|aadhaa?r)\W+(\w+\W+){0,4}(expired?|expiring|pending|incomplete|not updated|update|suspended|verification|verify|link)'
+      - '(update|complete|verify)\W+(\w+\W+){0,3}(kyc|e-?kyc|pan( card)?)'
+      - 'kyc\s+(update|karein|karo|kare|kar lo)'
+      - '(केवाईसी|पैन)\s*(\S+\s+){0,3}(अपडेट|समाप्त|लंबित)'
+    unless:
+      - 'visit (your )?(nearest|home) branch'
+    examples:
+      fire:
+        - Your KYC has expired. Click the link to update immediately.
+        - Dear customer, update your PAN card to keep netbanking active.
+        - KYC update karein warna account band.
+        - आपका केवाईसी अपडेट नहीं है
+      no_fire:
+        - Your new chequebook has been dispatched.
+        - Your re-KYC is due. Please visit your home branch with original documents.
+
+  - id: kyc_link
+    family: kyc
+    weight: 1.5
+    reason: It mentions KYC, PAN or account updates together with a link. Real banks ask you to use their official app or branch.
+    all:
+      - ['\b(kyc|pan|aadhaa?r|account|a/c|netbanking|net banking|credit card|reward points)\b']
+      - ['\b(click|tap|visit|open|here|link|log ?in)\b']
+    entity: any_url
+    examples:
+      fire:
+        - Your account needs verification. Click sbi-verify.top to continue.
+        - Update PAN here http://hdfc-kyc-update.in now
+      no_fire:
+        - Click https://example.com to see the photos from the trip.
+        - Your account statement is ready in the app.
+
+  - id: secrecy_request
+    family: generic
+    weight: 1.5
+    reason: It asks you to keep this secret. Scammers isolate victims so family can't warn them.
+    any:
+      - "(don.t|do not|never) (tell|inform|share this with) (anyone|anybody|your family|family|the bank|police)"
+      - '\b(keep (this|it) (confidential|secret)|strictly confidential)\b'
+      - '(kisi ko|ghar par|family ko) (mat|na) (batana|batao|bataye)'
+      - 'किसी को (मत|न) बताएं'
+    unless:
+      - "(don.t|do not|never) (tell|share).{0,20}(otp|pin|password|cvv)"
+    examples:
+      fire:
+        - This is a confidential investigation. Do not tell anyone in your family.
+        - Kisi ko mat batana, warna case bigad jayega.
+      no_fire:
+        - Do not tell anyone your OTP or PIN.
+        - Please tell your family about the dinner plans.
+
+  # ---------------------------------------------------------------- links
+  - id: shortened_url
+    family: generic
+    weight: 1.5
+    reason: It uses a shortened link, which hides where the link really goes.
+    entity: shortener_url
+    examples:
+      fire:
+        - Claim your reward at bit.ly/3abcXYZ
+        - Update now tinyurl.com/kyc-sbi
+      no_fire:
+        - Visit https://www.onlinesbi.sbi for details.
+        - See you at 5.
+
+  - id: apk_link
+    family: generic
+    weight: 2.5
+    hard: true
+    reason: It asks you to install an app from a file or link outside the Play Store (an APK). These apps can read your SMS and steal OTPs.
+    any:
+      - '\.apk\b'
+      - '\b(download|install)\W+(\w+\W+){0,4}apk\b'
+      - '\bapk (download|file|install)'
+    examples:
+      fire:
+        - Download the SBI Rewards app from http://sbi-rewards.xyz/SBI.apk
+        - Install this APK to get your loan in 5 minutes.
+      no_fire:
+        - Download our app from the Google Play Store.
+        - The quarterly report is attached as a PDF.
+
+  - id: ip_address_url
+    family: generic
+    weight: 2
+    reason: The link points to a raw IP address instead of a website name, which real organisations don't do.
+    entity: ip_url
+    examples:
+      fire:
+        - Verify your account at http://103.21.44.9/sbi/login
+        - Login here 45.67.89.10/kyc
+      no_fire:
+        - Visit https://www.icicibank.com for offers.
+        - Version 1.2.3.4 is installed.
+
+  - id: suspicious_tld
+    family: generic
+    weight: 1
+    reason: The link uses a cheap web address ending (like .xyz or .top) that is common in scams and never used by Indian banks.
+    entity: suspicious_tld_url
+    examples:
+      fire:
+        - Update KYC at sbi-kyc.xyz
+        - Claim prize at kbc-lottery.top/claim
+      no_fire:
+        - Visit https://www.hdfcbank.com
+        - Check https://incometax.gov.in for refunds.
+
+  - id: punycode_url
+    family: generic
+    weight: 2
+    reason: The link uses look-alike characters to imitate a real website.
+    entity: punycode_url
+    examples:
+      fire:
+        - Login at http://xn--sbi-qpa.com/login
+        - Visit www.xn--hdfcbnk-9ya.com
+      no_fire:
+        - Login at https://www.onlinesbi.sbi
+        - Visit www.hdfcbank.com
+
+  # ---------------------------------------------------------------- investment advisers (hi)
+  - id: guaranteed_returns
+    family: adviser
+    weight: 2.5
+    reason: It promises guaranteed, fixed or risk-free returns. No legitimate investment can guarantee returns, and SEBI bars advisers from promising them.
+    any:
+      - '\b(guaranteed|assured|fixed|confirmed|sure[- ]?shot|risk[- ]free|zero[- ]risk|no[- ]risk|100% safe)\s+(\S+\s+){0,3}(returns?|profits?|income|gains?|earnings?)'
+      - '(returns?|profits?)\s+(are |is )?(guaranteed|assured)'
+      - '\b(pakka|guaranteed|fix)\s+(munafa|return|profit|kamai)'
+      - '(गारंटी|गारंटीड|निश्चित|पक्का)\s*(\S+\s+){0,2}(रिटर्न|मुनाफा|लाभ|कमाई)'
+    examples:
+      fire:
+        - Join now for guaranteed returns of 5% weekly.
+        - Zero risk profit with our expert team.
+        - Pakka munafa har mahine.
+        - गारंटीड रिटर्न हर महीने
+      no_fire:
+        - Mutual fund investments are subject to market risks.
+        - Your FD interest of Rs 2,300 has been credited.
+
+  - id: high_return_claim
+    family: adviser
+    weight: 2.5
+    reason: It claims returns far above what any real investment pays (for example, several percent a day or week, or doubling your money).
+    entity: high_return
+    examples:
+      fire:
+        - Earn 3% daily on your investment.
+        - We give 30% monthly returns on trading.
+        - Double your money in 15 days.
+      no_fire:
+        - The FD rate is 7.1% per annum.
+        - Sale - flat 50% off on shoes.
+
+  - id: private_group_invite
+    family: adviser
+    weight: 2
+    reason: It invites you into a private Telegram or WhatsApp group for tips or earnings. Fake trading groups recruit this way.
+    any:
+      - 'join\W+(\w+\W+){0,4}(telegram|whatsapp|wa)\W+(\w+\W+){0,2}(group|channel|community)'
+      - '(t\.me/|telegram\.me/|chat\.whatsapp\.com/)'
+      - '(telegram|whatsapp)\s+(group|channel)\s+(join|me aao|mein aao|join karo|join kare)'
+      - '(व्हाट्सएप|टेलीग्राम)\s*(ग्रुप|चैनल)'
+    examples:
+      fire:
+        - Join our VIP Telegram group for daily stock tips t.me/profitkings
+        - Free tips ke liye WhatsApp group join karo.
+        - Click chat.whatsapp.com/AbCdEf to join the trading community
+      no_fire:
+        - The school WhatsApp group shared the exam timetable.
+        - Telegram is a messaging app.
+
+  - id: sebi_registered_claim
+    family: adviser
+    weight: 0.5
+    reason: It claims SEBI registration. Stage 2 checks the number against SEBI's list; a claim alone proves nothing.
+    any:
+      - 'sebi\W+(\w+\W+){0,2}(registered|approved|certified|licensed|authori[sz]ed|reg)'
+    examples:
+      fire:
+        - We are a SEBI registered research analyst.
+        - SEBI approved advisory, 95% accuracy.
+      no_fire:
+        - SEBI has issued new margin rules.
+        - Read the market news.
+
+  - id: insider_ipo_quota
+    family: adviser
+    weight: 2.5
+    reason: It offers special access such as an institutional account, guaranteed IPO allotment or block-deal shares. These offers are a hallmark of fake trading app scams.
+    any:
+      - '\binstitutional (account|quota|trading|investor account)'
+      - 'ipo\W+(\w+\W+){0,3}(guaranteed|assured|confirmed|sure) allotment'
+      - '(guaranteed|assured|confirmed) (ipo )?allotment'
+      - '\b(block deal|otc shares|offline (ipo|shares)|vip account|discounted shares)\b'
+    examples:
+      fire:
+        - Open an institutional account to get guaranteed IPO allotment.
+        - VIP account holders get discounted shares in block deals.
+      no_fire:
+        - IPO allotment status will be available on the registrar website.
+        - Open a savings account today.
+
+  - id: stock_tip_hype
+    family: adviser
+    weight: 1.5
+    reason: It hypes stock tips with claims like "100% accurate", "jackpot" or "operator call". Real advisers don't sell certainty.
+    any:
+      - '\b(100|9\d)\s*% (accurate|accuracy|sure|success)'
+      - '\b(jackpot (stock|call|tip)|operator (call|stock|news)|multibagger (tip|call)|sure[- ]?shot (call|tip|stock)|premium (tips|calls))\b'
+      - '\b(free|daily) (stock|share|intraday|option|f&o) (tips|calls)\b'
+    examples:
+      fire:
+        - 100% accurate intraday calls. Join premium tips today.
+        - Operator call - jackpot stock, buy before Monday.
+      no_fire:
+        - Our research report on the auto sector is attached.
+        - The stock closed 2% higher today.
+
+  # ---------------------------------------------------------------- loan apps (hi)
+  - id: upfront_loan_fee
+    family: loan_app
+    weight: 2.5
+    hard: true
+    reason: It asks you to pay a fee (processing, file, GST or insurance charge) before a loan is released. RBI-regulated lenders deduct fees from the loan; they never collect them upfront.
+    all:
+      - ['\b(loan|lone|karz|rin|ऋण|लोन)\b']
+      - ['\b(processing|file|registration|gst|insurance|verification|stamp|documentation|approval|security|advance)\s+(fee|fees|charge|charges|amount|deposit)\b', '(fee|charges?) (pay|jama|bhare|bharo|kare|karo)', '(शुल्क|फीस)']
+    examples:
+      fire:
+        - Your loan of Rs 2 lakh is approved. Pay processing fee of Rs 1,999 to release it.
+        - Loan sanction ke liye file charge jama karo.
+      no_fire:
+        - Your loan EMI of Rs 4,500 is due on 5th.
+        - The processing fee for the passport is listed on the website.
+
+  - id: instant_loan_no_docs
+    family: loan_app
+    weight: 1.5
+    reason: It offers instant loans with no documents or credit check, a common lure for illegal loan apps.
+    any:
+      - '\b(instant|quick|turant|5[- ]?min(ute)?s?|10[- ]?min(ute)?s?)\s+(personal )?(loan|lone|cash)\b'
+      - '\b(no|without|bina) (cibil|credit score|credit check|documents?|docs|kyc|paperwork)\b'
+      - '(बिना दस्तावेज़?|तुरंत लोन)'
+    examples:
+      fire:
+        - Instant loan in 5 minutes, no CIBIL check.
+        - Bina documents ke turant loan paayein.
+        - तुरंत लोन पाएं
+      no_fire:
+        - Home loan rates start at 8.5% per annum. Documents required.
+        - Your credit score has been updated.
+
+  - id: loan_harassment_threat
+    family: loan_app
+    weight: 2.5
+    hard: true
+    reason: It threatens to shame you to your contacts or share edited photos. Illegal loan apps use this harassment; RBI rules forbid it.
+    any:
+      - '(morph(ed)?|edit(ed)?|nude|obscene)\W+(\w+\W+){0,3}(photos?|pictures?|images?|pics?)'
+      - '(send|message|call|inform|whatsapp)\W+(\w+\W+){0,3}(all )?(your )?(contacts|relatives|family members|friends|contact list)'
+      - '(contacts|relatives|rishtedaron|ghar walon) (ko|ko bhi) (bhej|bata|call|message)'
+      - '(रिश्तेदारों|संपर्कों) को'
+    examples:
+      fire:
+        - Pay today or we will send your morphed photos to all your contacts.
+        - Paisa nahi diya toh rishtedaron ko bhej denge.
+      no_fire:
+        - Invite your contacts to try the app.
+        - The photos from the wedding are lovely.
+
+  - id: contacts_permission
+    family: loan_app
+    weight: 1.5
+    reason: It asks for access to your contacts or photo gallery, which illegal loan apps use for harassment.
+    any:
+      - '(allow|give|grant)\W+(\w+\W+){0,3}(access|permission)\W+(\w+\W+){0,3}(contacts|gallery|photos|sms)'
+      - '(contacts|gallery|sms)\W+(access|permission)'
+    examples:
+      fire:
+        - Allow access to contacts and gallery to get your loan approved.
+        - Contacts permission is required for loan disbursal.
+      no_fire:
+        - Your loan application is under review.
+        - Share your gallery from the holiday.
+
+  # ---------------------------------------------------------------- UPI (hi)
+  - id: wrong_transfer_refund
+    family: upi
+    weight: 2
+    reason: It says money was sent to you by mistake and asks you to send it back. This is often a fake credit SMS or a collect request.
+    any:
+      - '(sent|transferred|paid|credited)\W+(\w+\W+){0,4}(by mistake|wrongly|accidentally|galti se)'
+      - '(wrong(ly)?|mistaken(ly)?)\s+(transfer|transaction|payment|number)'
+      - '(galti se|galati se)\W+(\w+\W+){0,4}(bhej|transfer|aa gaye|chale gaye)'
+      - '(please )?(return|refund|send back|wapas kar|wapas bhej)\W+(\w+\W+){0,3}(the )?(money|amount|paise|paisa)'
+      - 'गलती से'
+    examples:
+      fire:
+        - Sir I have sent Rs 5000 by mistake to your number, please return the money.
+        - Bhai galti se aapko 2000 transfer ho gaye, wapas kar do.
+        - गलती से पैसे चले गए
+      no_fire:
+        - Your refund for order 1234 has been processed.
+        - Rs 500 sent to Rahul for dinner.
+
+  - id: prize_lottery
+    family: upi
+    weight: 2
+    reason: It says you have won a prize, lottery or big cashback you never entered for.
+    any:
+      - '\b(you have won|you.ve won|you won|winner of|lucky (draw|winner)|lottery|jackpot prize|prize money|bumper prize)\b'
+      - '\b(kbc|kaun banega crorepati)\b'
+      - '(congratulations|congrats)\W+(\w+\W+){0,6}(won|selected|winner|cashback|reward)'
+      - '(aapne|aap ne)\s+(\w+\s+){0,3}(jeeta|jeete|jeeti)'
+      - '(लॉटरी|इनाम|बधाई हो)'
+    examples:
+      fire:
+        - Congratulations! You have won Rs 25 lakh in the KBC lucky draw.
+        - Aapne 5 lakh jeete hain, claim karne ke liye call karein.
+        - बधाई हो आपने लॉटरी जीती
+      no_fire:
+        - India won the match by 6 wickets.
+        - Congratulations on your new job!
+
+  - id: refund_to_upi
+    family: upi
+    weight: 1.5
+    reason: It mixes a refund, cashback or payment with a personal UPI ID, which is how money is pulled out of victims.
+    all:
+      - ['\b(refund|cashback|reward|prize|fee|charge|penalty|fine|deposit|tax|clearance|amount)\b']
+    entity: upi_present
+    examples:
+      fire:
+        - Pay the clearance fee to customs.help@ybl to release the parcel.
+        - For refund send Rs 10 to refund.desk@okaxis first.
+      no_fire:
+        - My UPI ID is rahul@okicici, send the dinner share.
+        - Your refund has been credited to your account.
+
+  # ---------------------------------------------------------------- impersonation and other lures (hi)
+  - id: utility_disconnection
+    family: kyc
+    weight: 2.5
+    reason: It threatens to cut your electricity, gas or phone connection tonight unless you call a number or pay. Utilities don't send such threats by SMS from personal numbers.
+    any:
+      - '(electricity|power|light|bijli|gas)\W+(\w+\W+){0,5}(disconnect(ed)?|cut|kat|band)'
+      - '(disconnect(ed)?|cut)\W+(\w+\W+){0,4}(electricity|power|bijli)'
+      - 'बिजली\s*(\S+\s+){0,4}(कट|काट|बंद)'
+    examples:
+      fire:
+        - Dear consumer your electricity power will be disconnected tonight at 9.30 pm. Call officer 9876543210.
+        - Aaj raat bijli kat jayegi, bill update karein.
+        - आज रात बिजली काट दी जाएगी
+      no_fire:
+        - Your electricity bill of Rs 1,240 has been generated. Pay by 15th via the BESCOM app.
+        - The power bank is fully charged.
+
+  - id: parcel_customs
+    family: generic
+    weight: 2
+    reason: It claims a parcel is held, seized or needs customs fees. Courier and customs scams start this way.
+    any:
+      - '(parcel|package|courier|shipment|consignment)\W+(\w+\W+){0,5}(seized|held|stuck|on hold|detained|returned|illegal|drugs|contraband)'
+      - '\b(customs (duty|clearance|fee)|clearance charges?)\b'
+      - '(drugs|narcotics|passports?|md(m|ma))\W+(\w+\W+){0,4}(found|detected) in (your )?(parcel|package)'
+    examples:
+      fire:
+        - Your FedEx parcel has been seized. Drugs were found in your package.
+        - Pay customs clearance fee to release your shipment.
+      no_fire:
+        - Your Amazon package will be delivered today.
+        - The customs office is closed on Sunday.
+
+  - id: digital_arrest
+    family: generic
+    weight: 3
+    hard: true
+    reason: It claims police, CBI, ED or customs officials are investigating you and demand you stay on a call or pay. "Digital arrest" does not exist in Indian law.
+    any:
+      - 'digital(ly)? arrest'
+      - '\b(cbi|ed|enforcement directorate|narcotics|ncb|crime branch|cyber cell|mumbai police|trai)\b\W+(\w+\W+){0,8}(case|investigation|warrant|arrest|fir|complaint|legal action|money laundering)'
+      - '\b(arrest warrant|money laundering case|non[- ]bailable warrant)\b'
+      - '(डिजिटल अरेस्ट|गिरफ्तारी वारंट)'
+    examples:
+      fire:
+        - This is CBI. A money laundering case is registered against your Aadhaar. You are under digital arrest.
+        - Mumbai police has issued an arrest warrant in your name.
+        - आप डिजिटल अरेस्ट में हैं
+      no_fire:
+        - The police station is near the market.
+        - The CBI series is streaming on Netflix.
+
+  - id: task_job_scam
+    family: generic
+    weight: 2
+    reason: It offers easy money for simple online tasks like liking videos or rating hotels. These "task jobs" end with demands to deposit money.
+    any:
+      - '(like|subscribe|rate|review)\W+(\w+\W+){0,3}(youtube|videos?|hotels?|products?|restaurants?|google maps)\W+(\w+\W+){0,6}(earn|paid|payment|rs|₹|per task|commission)'
+      - '\b(part[- ]time|work from home|online) (job|work|task)\W+(\w+\W+){0,8}(earn|daily|salary|income|rs|₹)'
+      - '\b(daily|simple|easy) tasks?\W+(\w+\W+){0,6}(earn|rs|₹|commission)'
+      - '\b(ghar baithe|ghar se)\s+(kamaye|kamao|kamai|paise kamaye)'
+      - 'घर बैठे\s*(\S+\s+){0,2}(कमाएं|कमाई)'
+    examples:
+      fire:
+        - Part time job! Like YouTube videos and earn Rs 3000 daily.
+        - Ghar baithe kamaye 5000 roz, sirf 30 minute.
+        - घर बैठे कमाएं
+      no_fire:
+        - We are hiring a full-time accountant. Apply on our careers page.
+        - Please rate your delivery experience.
+
+  - id: job_fee
+    family: generic
+    weight: 2
+    reason: It asks for a registration fee or deposit to get a job. Real employers don't charge candidates.
+    all:
+      - ['\b(job|naukri|vacancy|hiring|selected|offer letter|interview|recruitment)\b']
+      - ['\b(registration|security|joining|training|interview|uniform|kit)\s+(fee|fees|charge|charges|deposit|amount)\b', '\bpay\W+(\w+\W+){0,3}(to|for) (confirm|secure|book) (your )?(job|seat|slot|interview)']
+    examples:
+      fire:
+        - Congratulations you are selected for the Amazon job. Pay registration fee of Rs 1500.
+        - Offer letter will be sent after security deposit of Rs 5000.
+      no_fire:
+        - Interview scheduled for Monday 10 am. No fees are charged at any stage.
+        - The job portal has new listings.
+    unless:
+      - 'no (fee|fees|charges?) (is |are )?(charged|required|payable)'
+
+  - id: sim_esim_threat
+    family: kyc
+    weight: 2
+    reason: It warns your SIM will be blocked or offers an eSIM or 5G upgrade over SMS. SIM-swap scams start this way.
+    any:
+      - '\bsim\W+(\w+\W+){0,4}(blocked|deactivated|suspended|band|expire)'
+      - '\b(upgrade|convert|activate)\W+(\w+\W+){0,2}(to )?(e-?sim|5g sim)'
+    examples:
+      fire:
+        - Your SIM will be blocked in 2 hours due to incomplete KYC.
+        - Upgrade to eSIM now, reply with the code you receive.
+      no_fire:
+        - Your SIM recharge of Rs 299 was successful.
+        - 5G is now available in your area.
+
+  - id: reward_points_expiry
+    family: kyc
+    weight: 2
+    reason: It urges you to redeem expiring credit card or reward points through a link, a common phishing lure.
+    any:
+      - '(reward|credit card|loyalty)\s+points?\W+(\w+\W+){0,6}(expir|redeem|lapse)'
+      - 'redeem\W+(\w+\W+){0,3}(reward )?points'
+    examples:
+      fire:
+        - Your 7,850 SBI Card reward points expire today. Redeem now at sbicard-points.top
+        - Redeem your reward points worth Rs 4,999 before they lapse.
+      no_fire:
+        - You earned 120 reward points on your last purchase.
+        - The points table is updated after the match.
+
+  - id: crypto_investment_lure
+    family: adviser
+    weight: 1.5
+    reason: It pitches crypto, forex or binary trading with big profits, a common lure in investment scams.
+    any:
+      - '\b(crypto|bitcoin|btc|usdt|forex|binary option|trading platform|mining)\W+(\w+\W+){0,8}(profit|returns?|earn|income|double)'
+      - '\b(usdt|crypto) (investment|plan|scheme)'
+    examples:
+      fire:
+        - Invest in our USDT plan and earn 5% daily profit.
+        - Bitcoin mining pool, earn passive income every day.
+      no_fire:
+        - Crypto prices fell sharply today according to the news.
+        - The trading holiday is on Friday.
+
+  - id: personal_upi_for_official
+    family: upi
+    weight: 2
+    reason: It asks you to pay a bank, government office, police or company through a personal UPI ID or number. Official payments never go to individuals.
+    all:
+      - ['\b(bank|police|court|government|govt|customs|income tax|electricity|traffic|challan|penalty|fine|rbi|sebi|npci)\b']
+      - ['\b(pay|send|transfer|deposit)\b']
+    entity: upi_present
+    examples:
+      fire:
+        - Pay the traffic challan penalty of Rs 500 to challan.office@ybl today.
+        - Send the RBI processing amount to rbi.desk@paytm.
+      no_fire:
+        - Pay Rahul at rahul@okaxis for the cab.
+        - The bank is closed on Sunday.
+
+  - id: phone_call_instruction
+    family: generic
+    weight: 0.5
+    reason: It pushes you to call or WhatsApp a personal mobile number rather than an official helpline.
+    all:
+      - ['\b(call|contact|whatsapp|message|sampark)\b']
+      - ['\b(officer|executive|helpline|customer care|support|department|immediately|urgent)\b']
+    entity: mobile_present
+    examples:
+      fire:
+        - Call our officer immediately on 9876543210.
+        - Contact customer care 8123456789 for refund.
+      no_fire:
+        - Call me when you reach, 9876543210.
+        - Contact customer care at 1800 123 4567.
+
+  - id: dear_customer_generic
+    family: kyc
+    weight: 0.5
+    reason: It opens with a generic greeting like "Dear customer" instead of your name.
+    any:
+      - '\bdear (customer|user|consumer|account holder|card ?holder|sir/madam|valued customer|member)\b'
+      - '\bpriya (grahak|upbhokta)\b'
+      - 'प्रिय (ग्राहक|उपभोक्ता)'
+    examples:
+      fire:
+        - Dear customer, your account needs attention.
+        - Priya grahak, aapka khata update karein.
+      no_fire:
+        - Dear Priya, happy birthday!
+        - Hello Rahul, your order is ready.
+
+  - id: easy_money_large_amount
+    family: generic
+    weight: 1
+    reason: It promises a large sum of money for little or nothing.
+    all:
+      - ['\b(earn|get|receive|win|claim|kamaye|paaye|payein)\b']
+    entity: large_amount
+    examples:
+      fire:
+        - Earn Rs 50,000 per week from your phone.
+        - Claim Rs 2 lakh cashback now.
+      no_fire:
+        - Your salary of Rs 85,000 has been credited.
+        - Get 10% off on Rs 500.
+
+  - id: fake_customer_care
+    family: upi
+    weight: 2
+    reason: It looks like a "customer care" contact for a refund or failed payment. Scammers post fake helpline numbers online.
+    any:
+      - '(customer care|helpline|support)\W+(\w+\W+){0,6}(refund|failed transaction|money deducted|cashback|reversal)'
+      - '(refund|failed transaction|money deducted|reversal)\W+(\w+\W+){0,6}(customer care|helpline|call)'
+    examples:
+      fire:
+        - For refund of failed transaction call customer care 9876543210.
+        - PhonePe customer care for money deducted cases, WhatsApp now.
+      no_fire:
+        - Your refund has been processed to your source account.
+        - Customer care hours are 9 to 6.
+
+  - id: insurance_policy_bonus
+    family: generic
+    weight: 1.5
+    reason: It promises a policy bonus or matured insurance amount if you pay a fee first. Insurers don't collect fees to release payouts.
+    all:
+      - ['\b(policy|insurance|lic|bima)\b']
+      - ['\b(bonus|maturity|matured|claim)\b']
+      - ['\b(fee|charge|pay|deposit|gst|tax)\b']
+    examples:
+      fire:
+        - Your LIC policy bonus of Rs 3.5 lakh is ready. Pay GST charge of Rs 4,500 to release.
+        - Insurance maturity claim pending, deposit processing amount today.
+      no_fire:
+        - Your LIC premium is due on 12th.
+        - The insurance claim was approved and paid to the hospital.
