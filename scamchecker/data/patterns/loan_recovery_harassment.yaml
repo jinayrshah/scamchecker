@@ -1,0 +1,19 @@
+id: loan_recovery_harassment
+family: loan_app
+title: Loan app recovery harassment and blackmail
+description: Threatens to send morphed photos or messages to the victim's contacts unless an inflated
+  amount is paid immediately.
+phrases:
+- morphed photos
+- your contacts
+- relatives
+- pay today
+- defame
+- fraud poster
+red_flags:
+- Threats to contacts
+- Abusive language
+- Amount far above the loan
+examples:
+- Pay Rs 9,800 in 1 hour or your morphed photos go to all your contacts.
+- We will make fraud poster with your photo and send to your family.

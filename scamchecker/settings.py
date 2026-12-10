@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     llm_fallback: str = "groq"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash-lite"
+    gemini_escalate_model: str = "gemini-2.5-flash"  # used when the first answer is unsure
+    gemini_schema_style: str = "response_format"  # or "legacy" (responseMimeType + schema)
+    llm_daily_budget: int = 400  # max LLM calls per day, kept under free-tier quotas
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-20b"
     llm_timeout_seconds: float = 6.0

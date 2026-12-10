@@ -1,0 +1,22 @@
+id: adviser_whatsapp_stock_club
+family: adviser
+title: Fake stock tips club on WhatsApp or Telegram
+description: Victims are added to a group run by a fake 'professor' or 'mentor' who shares winning tips,
+  then pushed to invest through a fake app or a private account.
+phrases:
+- stock market club
+- mentor
+- professor
+- VIP group
+- free tips
+- join our group
+- trading community
+red_flags:
+- Unknown person adds you to an investment group
+- Screenshots of huge profits from other 'members'
+- Pressure to move to a 'VIP' or paid tier
+examples:
+- 'Welcome to Stock Elite Club. Professor Sharma''s free tips made 40% this week. Join the VIP group for
+  more: t.me/stockelite'
+- Hi, I'm assistant to Dr. Mehta. You were selected for our free stock learning group on WhatsApp. Reply
+  YES to join.

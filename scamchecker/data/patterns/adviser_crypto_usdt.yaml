@@ -1,0 +1,19 @@
+id: adviser_crypto_usdt
+family: adviser
+title: Crypto, USDT or forex investment scam
+description: Pitches crypto mining, USDT plans or forex trading with daily profits. Deposits go to the
+  scammer; withdrawals are blocked.
+phrases:
+- USDT
+- crypto
+- bitcoin
+- mining
+- forex
+- binary option
+red_flags:
+- Daily profit promises
+- Deposits in crypto or to personal UPI
+- Withdrawal blocked
+examples:
+- 'USDT plan: deposit 100 USDT and earn 5 USDT every day. Withdraw anytime.'
+- Forex expert signals, 200% profit in one month, join now.

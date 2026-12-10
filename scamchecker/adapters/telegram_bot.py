@@ -7,7 +7,7 @@ import logging
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
-from scamchecker.core import pipeline
+from scamchecker.core import explain, pipeline
 from scamchecker.settings import get_settings
 from scamchecker.wiring import configure_engine
 
@@ -29,7 +29,7 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if msg is None or not msg.text:
         return
     verdict = await pipeline.check(msg.text)
-    await msg.reply_text(f"Verdict: {verdict.level.value}\n" + "\n".join(verdict.reasons))
+    await msg.reply_text(explain.render(verdict))
 
 
 def build_application(token: str) -> Application:  # type: ignore[type-arg]

@@ -1,0 +1,19 @@
+id: kyc_remote_access
+family: kyc
+title: Customer care asks to install AnyDesk
+description: A fake customer care agent asks the victim to install a screen-sharing app and then steals
+  OTPs and moves money.
+phrases:
+- AnyDesk
+- TeamViewer
+- QuickSupport
+- screen share
+- customer care
+- 9 digit code
+red_flags:
+- Remote access app
+- Fake helpline found online
+- Asks for the app's code
+examples:
+- To process your refund please install AnyDesk and tell me the 9 digit code.
+- Share your screen so I can help you complete KYC.

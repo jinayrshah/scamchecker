@@ -1,0 +1,18 @@
+id: upi_fake_customer_care
+family: upi
+title: Fake UPI customer care for failed transaction
+description: Victims searching online for a helpline find a fake number. The 'agent' asks them to send
+  money, share OTP or install an app to get a refund.
+phrases:
+- customer care
+- failed transaction
+- money deducted
+- refund
+- helpline
+red_flags:
+- Helpline is a mobile number
+- Asks you to pay to get refund
+- Remote app
+examples:
+- 'PhonePe customer care: for refund of failed transaction send Rs 1 to verify, then enter PIN.'
+- Google Pay helpline 9xxxxxxxxx for money deducted problem.

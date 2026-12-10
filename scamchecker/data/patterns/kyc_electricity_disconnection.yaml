@@ -1,0 +1,18 @@
+id: kyc_electricity_disconnection
+family: kyc
+title: Electricity disconnection tonight
+description: Claims the power connection will be cut tonight because the last bill was not updated, and
+  asks the victim to call an 'officer' who installs a remote app or collects a small payment.
+phrases:
+- electricity
+- disconnected tonight
+- bill not updated
+- electricity officer
+- 9:30 pm
+red_flags:
+- Personal mobile number
+- Same-night deadline
+- Asks for a small 'update' payment
+examples:
+- Dear consumer, your electricity will be disconnected tonight at 9.30 pm. Call officer 9xxxxxxxxx.
+- Aaj raat bijli kat jayegi, pichla bill update nahi hua. Turant call karein.

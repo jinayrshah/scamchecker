@@ -1,0 +1,20 @@
+id: upi_army_buyer_olx
+family: upi
+title: '''Army officer'' buyer or seller on OLX'
+description: A buyer or seller claiming to be in the army or CRPF sends a QR or collect request for an
+  advance or 'security' payment.
+phrases:
+- army
+- CRPF
+- transfer
+- advance
+- OLX
+- QR code
+- canteen
+red_flags:
+- Claims of army posting to avoid meeting
+- QR code to receive
+- Asks to pay a small amount first
+examples:
+- I am army officer posted in Jammu, buying your sofa. Send Rs 1 first to verify, then scan QR to receive.
+- Army canteen bike for sale, pay Rs 5,000 gate pass charge to my UPI.

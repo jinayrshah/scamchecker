@@ -1,0 +1,18 @@
+id: kyc_sim_block_esim
+family: kyc
+title: SIM block or eSIM upgrade
+description: Warns the SIM will be blocked or offers an eSIM or 5G upgrade, then takes over the number
+  to receive bank OTPs.
+phrases:
+- SIM blocked
+- eSIM
+- 5G upgrade
+- SIM KYC
+- reply with code
+red_flags:
+- Asks to forward a code or email
+- Deadline
+- Unsolicited upgrade
+examples:
+- Your SIM will be blocked in 2 hours due to incomplete KYC. Call 9xxxxxxxxx.
+- Upgrade to eSIM for free. Reply with the 6 digit code you receive.

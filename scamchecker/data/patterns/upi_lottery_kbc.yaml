@@ -1,0 +1,19 @@
+id: upi_lottery_kbc
+family: upi
+title: KBC or lottery prize, pay tax to claim
+description: Says the victim won a KBC, Jio or company lottery and must pay tax or processing charges
+  to a UPI ID to receive it.
+phrases:
+- KBC
+- lottery
+- lucky draw
+- you have won
+- prize
+- processing tax
+red_flags:
+- Prize you never entered
+- Fee to claim
+- WhatsApp from foreign number
+examples:
+- Congratulations! You won Rs 25 lakh in KBC lucky draw. Call Rana Pratap Singh on WhatsApp to claim.
+- Jio lottery winner! Pay Rs 12,500 GST to kbc.tax@ybl to receive your prize.

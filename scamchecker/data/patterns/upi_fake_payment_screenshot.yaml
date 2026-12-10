@@ -1,0 +1,18 @@
+id: upi_fake_payment_screenshot
+family: upi
+title: Fake payment screenshot or credit SMS
+description: A buyer shows a fake payment success screenshot or sends a fake credit SMS and asks for goods
+  or a refund of 'extra' money.
+phrases:
+- payment done
+- check your account
+- screenshot
+- sent extra
+- credited
+red_flags:
+- Credit message not from the bank
+- Amount not in your app
+- Pressure to hand over goods
+examples:
+- Payment done, see screenshot. I sent 2,000 extra by mistake, please return.
+- Your a/c is credited with Rs 10,000 - from a 10 digit mobile number.

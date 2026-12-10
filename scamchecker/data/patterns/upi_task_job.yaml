@@ -1,0 +1,19 @@
+id: upi_task_job
+family: upi
+title: Part-time task job (like videos, rate hotels)
+description: Offers money for simple tasks. Small payouts build trust, then 'prepaid tasks' require deposits
+  that are never returned.
+phrases:
+- part time job
+- like YouTube videos
+- rate hotels
+- daily task
+- prepaid task
+- commission
+red_flags:
+- Payment for likes or reviews
+- Telegram 'receptionist'
+- Deposit to unlock earnings
+examples:
+- 'Part time job: like YouTube videos and earn Rs 150 per task, up to 5,000 daily.'
+- Complete 3 merchant tasks with deposit of Rs 10,000 to withdraw your commission.

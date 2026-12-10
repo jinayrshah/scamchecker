@@ -1,0 +1,44 @@
+# Reply templates. Written once and reviewed, never generated per message, so advice stays exact.
+# Stage 8 adds translated copies of this file.
+levels:
+  likely_scam:
+    marker: "🔴"
+    title: "Likely scam"
+    summary: "This message shows strong signs of a {family}."
+  suspicious:
+    marker: "🟠"
+    title: "Suspicious"
+    summary: "This message shows some signs of a {family}. Treat it with caution."
+  no_red_flags:
+    marker: "🟢"
+    title: "No red flags found"
+    summary: "I didn't find known scam signs in this message. That doesn't prove it is genuine, so still verify anything involving money through official channels."
+  not_enough:
+    marker: "⚪"
+    title: "Not enough to judge"
+    summary: "There isn't enough here for me to judge. Forward the full message, or send the link, UPI ID, phone number or app name on its own."
+families:
+  adviser: "fake investment adviser or trading scam"
+  loan_app: "loan app scam"
+  kyc: "KYC or impersonation scam"
+  upi: "UPI payment scam"
+  generic: "scam"
+  none: "scam"
+reasons_header: "Why:"
+next_steps_header: "What to do:"
+next_steps:
+  common:
+    - "Don't pay, and don't share any OTP, PIN, CVV or password."
+    - "If you lost money, call 1930 right away or report at cybercrime.gov.in."
+    - "Report the number on Sanchar Saathi (Chakshu): sancharsaathi.gov.in."
+  adviser:
+    - "Check any adviser on sebi.gov.in before investing. Only use SEBI-registered brokers' own apps."
+  loan_app:
+    - "Borrow only from apps listed on RBI's website for regulated lenders. Never pay a fee before a loan."
+  kyc:
+    - "Update KYC only in your bank's official app or at a branch. Don't open links in SMS."
+  upi:
+    - "You never need to enter your UPI PIN or scan a QR code to receive money."
+  no_red_flags:
+    - "If it asks for money or personal details, confirm through the official website or helpline you find yourself."
+footer: "I'm an automated checker and can be wrong. Tap a button below to tell me if I got it right."

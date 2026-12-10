@@ -1,0 +1,20 @@
+id: kyc_digital_arrest
+family: kyc
+title: Digital arrest by fake police, CBI or customs
+description: A caller claiming to be police, CBI, ED, customs or TRAI says the victim's Aadhaar or parcel
+  is linked to a crime, keeps them on video call and demands money for 'verification'.
+phrases:
+- digital arrest
+- CBI
+- money laundering
+- arrest warrant
+- parcel seized
+- video call
+red_flags:
+- Threat of arrest
+- Keep it secret
+- Transfer money to a 'safe' account
+examples:
+- This is Mumbai Police. Your Aadhaar is used in money laundering. You are under digital arrest, stay
+  on video call.
+- FedEx parcel in your name had drugs. Transfer your funds to RBI verification account.

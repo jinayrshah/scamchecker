@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 
 import httpx
 
+from scamchecker.core.llm.budget import DailyBudget
+from scamchecker.core.llm.router import ClassifierRouter
 from scamchecker.core.lookups.base import InMemoryRegistry, RegistryStore
 from scamchecker.core.lookups.brands import check_brands
 from scamchecker.core.lookups.rbi import check_lenders
@@ -27,6 +29,8 @@ class LookupContext:
     safe_browsing_key: str = ""
     timeout_seconds: float = 4.0
     client_factory: Callable[[], httpx.AsyncClient] | None = None
+    classifier: ClassifierRouter | None = None  # None means rules and lookups only
+    llm_budget: DailyBudget = field(default_factory=lambda: DailyBudget(400))
 
     def new_client(self) -> httpx.AsyncClient:
         if self.client_factory:
