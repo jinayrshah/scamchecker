@@ -1,0 +1,36 @@
+name: Refresh SEBI and RBI registries
+
+# Render's free tier has no cron jobs, so registry refreshes run here and write to Turso.
+on:
+  schedule:
+    - cron: "30 21 * * 0"   # weekly, Monday 03:00 IST
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+      RBI_DLA_URL: ${{ vars.RBI_DLA_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip when the database is not configured
+        id: guard
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::DATABASE_URL secret not set; skipping refresh"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: astral-sh/setup-uv@v6
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          python-version: "3.12"
+      - if: steps.guard.outputs.skip != 'true'
+        run: uv sync --extra turso
+      - name: SEBI investment advisers and research analysts
+        if: steps.guard.outputs.skip != 'true'
+        run: uv run --extra turso python -m scamchecker.ingest.sebi --fetch
+      - name: RBI digital lending apps
+        if: steps.guard.outputs.skip != 'true' && env.RBI_DLA_URL != ''
+        run: uv run --extra turso python -m scamchecker.ingest.rbi --url "$RBI_DLA_URL" --kind dla

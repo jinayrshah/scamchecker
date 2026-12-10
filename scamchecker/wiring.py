@@ -20,7 +20,7 @@ def configure_engine() -> LookupContext:
     init_db(engine)
     ctx = LookupContext(
         store=SqlRegistry(engine),
-        network=True,
+        network=s.network_lookups,
         safe_browsing_key=s.google_safe_browsing_api_key,
         timeout_seconds=s.lookup_timeout_seconds,
         classifier=build_router_from_settings(),

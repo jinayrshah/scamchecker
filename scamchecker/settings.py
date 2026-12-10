@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     telegram_bot_token: str = ""
+    # Random string; Telegram sends it back in a header so only Telegram can call the webhook.
+    telegram_webhook_secret: str = ""
+    public_url: str = ""  # e.g. https://scamchecker.onrender.com; Render sets the next one
+    render_external_url: str = ""
+    sentry_dsn: str = ""
 
     llm_primary: str = "gemini"
     llm_fallback: str = "groq"
@@ -25,6 +30,7 @@ class Settings(BaseSettings):
 
     google_safe_browsing_api_key: str = ""
     lookup_timeout_seconds: float = 4.0
+    network_lookups: bool = True  # Safe Browsing, RDAP, link expansion
 
     database_url: str = "sqlite:///./scamchecker.db"
     turso_auth_token: str = ""

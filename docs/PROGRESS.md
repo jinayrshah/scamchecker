@@ -25,6 +25,28 @@ Defaults chosen so work could continue. Each can be changed.
 
 ## Stages
 
+### Stage 6: Deploy and beta (code done; not deployed)
+
+Built: webhook mode in `api.py` (FastAPI lifespan starts the bot without a poller, registers
+the webhook at `<RENDER_EXTERNAL_URL or PUBLIC_URL>/telegram/webhook` with a secret token,
+and rejects requests without it), `/health` and `/health/deep` (DB and bot status), optional
+Sentry (`SENTRY_DSN`), `render.yaml` Blueprint (free plan, Singapore, Docker, generated
+webhook secret and hash salt), GitHub Actions: weekly SEBI/RBI refresh and daily URL-feed
+refresh into Turso (skip cleanly when secrets are missing), optional keep-awake ping (only
+runs when the `KEEPALIVE_URL` variable is set), CI job that builds the Docker image, starts
+it and checks `/health` and the Turso driver. `README.md` with architecture, local setup,
+deploy steps, privacy and eval numbers. `docs/DEMO.md` with a 90-second demo script.
+`NETWORK_LOOKUPS` setting so tests never touch the network.
+
+Verified (tests): the webhook registers with the right URL and secret; wrong or missing
+secret gets 403; a valid update produces a verdict reply; state written in one app lifetime
+is visible after a "restart" with the same `DATABASE_URL` (stand-in for Render spin-down
+with Turso); Docker image builds and serves `/health` in CI.
+
+Not done (needs Bhagya): accounts (Render, Turso, Sentry), the live deploy, a test from a
+phone on mobile data, a Sentry test error, 10 beta users, screenshots and the demo
+recording.
+
 ### Stage 5: Evaluation and hardening (harness done; accuracy target NOT yet verified)
 
 Built: `data/eval/eval_v1.jsonl` (100 scam across the four families, 50 legit including
@@ -163,17 +185,34 @@ FastAPI app with `/health`, GitHub Actions CI (ruff, mypy, pytest), Dockerfile.
 Verified: `uv run pytest` passes and CI is green on the PR. The /start handler is tested with
 a mocked update. Not verified: running against real Telegram (needs a bot token).
 
-## Needs from Bhagya
+## Needs from Bhagya (morning list)
 
-- Real evaluation messages: about 100 scam (25 per family) and 50 genuine ones, personal details removed. Forwarding your own spam is fastest. Drop them in `scamchecker/data/eval/` in the same JSONL format with `"source": "real"`
-- A long random `USER_HASH_SALT` for production (any 32+ character random string)
-- Telegram bot token from @BotFather (set `TELEGRAM_BOT_TOKEN`)
-- Gemini API key from Google AI Studio (`GEMINI_API_KEY`)
-- Groq API key (`GROQ_API_KEY`)
-- Google Safe Browsing API key (`GOOGLE_SAFE_BROWSING_API_KEY`), free, non-commercial use
-- Optional: URLhaus Auth-Key (`URLHAUS_AUTH_KEY`), free sign-up at abuse.ch
-- One live run of `python -m scamchecker.ingest.sebi --fetch` from a machine that can reach sebi.gov.in, to confirm the page format
+Accounts and keys (all free; I did not sign up for anything):
+1. Telegram bot token from @BotFather, and the bot name and username (suggested display name
+   "Scam Checker", username e.g. `@ScamCheckerIndiaBot`; availability unchecked).
+2. Gemini API key from Google AI Studio. While there, note the free-tier limits for
+   `gemini-2.5-flash-lite` and `gemini-2.5-flash` (or newer Flash-Lite) so `LLM_DAILY_BUDGET`
+   can be set under them.
+3. Groq API key (free plan).
+4. Google Safe Browsing API key (Google Cloud project, free, non-commercial use).
+5. Turso account: one database, its URL and an auth token.
+6. Render account: create the Blueprint from `render.yaml` and paste the secrets.
+7. Optional: Sentry DSN; URLhaus Auth-Key; a free uptime monitor or the `KEEPALIVE_URL`
+   repo variable.
+8. GitHub repo secrets `DATABASE_URL` and `TURSO_AUTH_TOKEN` for the refresh workflows.
+
+Data and checks:
+9. About 150 real messages (100 scam, 25 per family; 50 genuine, including bank OTPs and
+   broker messages), personal details removed, as JSONL in `scamchecker/data/eval/` with
+   `"source": "real"`. Then run `uv run python scripts/evaluate.py --llm --write`.
+10. One run of `uv run python -m scamchecker.ingest.sebi --fetch` from your laptop (my
+    sandbox can't reach sebi.gov.in) to confirm SEBI's page format and the intmIds in
+    `data/sources.yaml`; and the exact RBI "DLAs deployed by Regulated Entities" page URL.
+11. A phone run of `docs/MANUAL_TEST.md`, 10 beta users, and the demo recording.
+
+Decisions to confirm (defaults already in place): English-only replies in the MVP, repo
+stays public, synthetic eval sets kept alongside real ones.
 
 ## Next stage
 
-Stage 6: deploy and beta.
+MVP code is complete. Next: go live (items above), then Stage 7 (screenshots and QR codes).
