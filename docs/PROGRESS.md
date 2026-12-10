@@ -25,6 +25,29 @@ Defaults chosen so work could continue. Each can be changed.
 
 ## Stages
 
+### Stage 4: Bot experience (done, not yet run against real Telegram)
+
+Built: `adapters/telegram_bot.py` with handlers for plain text, forwarded messages and
+captions, /start, /help, /check (args or reply), /report (reply, args or button), /privacy,
+/delete, and a reply for stickers/photos/voice ("text only for now"). Verdict replies use
+HTML with the level marker in bold, reasons and next steps, and inline buttons 👍 Right,
+👎 Wrong and 🚩 Report as scam. Typing indicator while checking. Per-user rate limit
+(`CHECKS_PER_HOUR`, default 20, in memory). Messages over 4,000 characters get a "too long"
+reply. Storage (`storage/repo.py`): each check stores a text hash, level, family, score,
+fired signal ids and latency; the text itself is stored only on feedback or report; user ids
+are stored as salted HMACs (`USER_HASH_SALT`). Reports store UPI IDs, phone numbers, links
+and hosts, which feed the Stage 2 "reported by users" lookup. /delete erases a user's
+checks, feedback and reports. `docs/MANUAL_TEST.md` has the 12-conversation script.
+
+Verified (tests): `tests/test_bot.py` runs the real python-telegram-bot `Application` against
+a fake Telegram HTTP layer (a `BaseRequest` subclass, the library's extension point), so
+routing, filters and callbacks run end to end. `tests/test_manual_script.py` runs the same
+12 conversations as the manual script. Not verified: a run on a phone with a real token.
+
+Decisions: python-telegram-bot has no official test kit, so the fake request layer is the
+"library test utilities" route. Reporting does not call the LLM (only entities are needed),
+to save free quota. Rate limits and the LLM budget are in memory and reset on restart.
+
 ### Stage 3: LLM, pattern cards and scoring (done, LLM untested live)
 
 Built: 25 pattern cards in `data/patterns/` (6 adviser, 5 loan app, 7 KYC/impersonation,
@@ -113,6 +136,7 @@ a mocked update. Not verified: running against real Telegram (needs a bot token)
 
 ## Needs from Bhagya
 
+- A long random `USER_HASH_SALT` for production (any 32+ character random string)
 - Telegram bot token from @BotFather (set `TELEGRAM_BOT_TOKEN`)
 - Gemini API key from Google AI Studio (`GEMINI_API_KEY`)
 - Groq API key (`GROQ_API_KEY`)
@@ -122,4 +146,4 @@ a mocked update. Not verified: running against real Telegram (needs a bot token)
 
 ## Next stage
 
-Stage 4: bot experience.
+Stage 5: evaluation and hardening.

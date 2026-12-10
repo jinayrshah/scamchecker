@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./scamchecker.db"
     turso_auth_token: str = ""
 
+    # Salt for hashing Telegram user ids. Set a long random value in production.
+    user_hash_salt: str = "dev-only-salt-change-me"
+    checks_per_hour: int = 20
+    max_message_chars: int = 4000
+
     scamchecker_live_tests: bool = False
 
 
