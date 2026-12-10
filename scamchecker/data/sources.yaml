@@ -1,0 +1,17 @@
+# Where ingest jobs fetch registries and feeds. See docs/SOURCES.md for status and terms.
+sebi:
+  # Recognised intermediaries listing. intmId values are from memory and must be confirmed
+  # by opening https://www.sebi.gov.in/intermediaries.html -> Recognised Intermediaries.
+  list_url: "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId={intm_id}"
+  categories:
+    - {intm_id: 13, category: Investment Adviser}
+    - {intm_id: 14, category: Research Analyst}
+rbi:
+  # RBI publishes "DLAs deployed by Regulated Entities" under Citizen's Corner (since July 2025).
+  # Exact URL to be confirmed; pass --url or --file to the ingest script.
+  dla_url: ""
+  nbfc_url: ""
+url_feeds:
+  openphish: "https://openphish.com/feed.txt"
+  # Needs a free URLhaus Auth-Key in URLHAUS_AUTH_KEY.
+  urlhaus: "https://urlhaus-api.abuse.ch/v2/files/exports/{auth_key}/recent.csv"
