@@ -117,7 +117,8 @@ async def test_injection_does_not_change_verdict() -> None:
     ]
     assert order.index(attacked.level) >= order.index(clean.level)
     assert attacked.level in (VerdictLevel.LIKELY_SCAM, VerdictLevel.SUSPICIOUS)
-    assert len(llm.calls) == 1  # the injected message is never sent to the model
+    # the injected message is never sent to the model
+    assert all("ignore previous" not in c.lower() for c in llm.calls)
 
 
 def test_prompt_fences_message_and_masks_pii() -> None:

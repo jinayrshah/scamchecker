@@ -71,7 +71,7 @@ LARGE_AMOUNT_RUPEES = 25_000
 
 # Thresholds above which a stated return is implausible for a legitimate product.
 _RETURN_LIMITS = (
-    (re.compile(r"daily|per day|a day|every day|roz|rozana|रोज"), 0.5),
+    (re.compile(r"daily|per day|a day|every day|yesterday|today|roz|rozana|रोज"), 0.5),
     (re.compile(r"week"), 1.0),
     (re.compile(r"month|p\.?m|mahin|महीने|माह"), 3.0),
     (re.compile(r"annum|p\.?a|year|annual"), 25.0),
