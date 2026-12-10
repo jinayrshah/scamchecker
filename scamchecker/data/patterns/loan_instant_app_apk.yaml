@@ -1,0 +1,19 @@
+id: loan_instant_app_apk
+family: loan_app
+title: Instant loan app outside the Play Store
+description: Promotes an instant loan app downloaded from a link or APK. The app grabs contacts and photos,
+  gives a tiny loan with huge charges, then harasses.
+phrases:
+- instant loan
+- no CIBIL
+- no documents
+- download app
+- APK
+- 5 minutes
+red_flags:
+- APK link
+- No documents or credit check
+- Asks for contacts and gallery access
+examples:
+- 'Instant loan up to 50,000 in 5 minutes, no CIBIL check. Download: http://cash-now.xyz/loan.apk'
+- Bina documents ke turant loan. Download our app now.

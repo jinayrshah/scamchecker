@@ -1,0 +1,18 @@
+id: kyc_income_tax_refund
+family: kyc
+title: Income tax refund or Aadhaar/PAN link
+description: Claims an income tax refund is pending or PAN-Aadhaar must be linked, and sends a link to
+  a fake government page.
+phrases:
+- income tax refund
+- refund approved
+- PAN Aadhaar link
+- penalty
+- verify account
+red_flags:
+- Link not on incometax.gov.in
+- Asks for bank login
+- Penalty threat
+examples:
+- 'Income tax refund of Rs 15,490 approved. Verify your account: itr-refund.online'
+- 'Your PAN will be deactivated. Link Aadhaar now to avoid Rs 10,000 penalty: pan-link.top'

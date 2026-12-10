@@ -1,0 +1,19 @@
+id: loan_upfront_fee
+family: loan_app
+title: Loan approved, pay a fee first
+description: Says a loan is approved but a processing, file, GST or insurance charge must be paid upfront.
+  After payment, more fees are demanded and no loan arrives.
+phrases:
+- loan approved
+- processing fee
+- file charge
+- insurance charge
+- GST
+- release amount
+red_flags:
+- Fee before disbursal
+- Payment to a personal UPI or account
+- Approval without any application
+examples:
+- Congratulations! Your loan of Rs 5,00,000 is approved. Pay Rs 2,999 file charge to release.
+- Loan sanctioned. Pay insurance amount Rs 4,500 to get money in 10 minutes.

@@ -1,0 +1,18 @@
+id: upi_wrong_transfer
+family: upi
+title: Sent by mistake, please return
+description: A fake 'credited' SMS or a real small transfer is followed by a request to return a larger
+  amount, or a collect request disguised as a refund.
+phrases:
+- sent by mistake
+- wrong transfer
+- please return
+- galti se
+- refund back
+red_flags:
+- Credit SMS from a mobile number, not the bank
+- Emotional pressure
+- Collect request
+examples:
+- Sir I sent Rs 5,000 to you by mistake, please return it, my child is in hospital.
+- Galti se aapke account mein 10,000 aa gaye, wapas bhej do.

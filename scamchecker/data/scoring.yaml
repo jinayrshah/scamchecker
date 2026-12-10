@@ -1,0 +1,21 @@
+# How signals become a verdict. Tune here; no code change needed (Stage 5 tunes these).
+thresholds:
+  likely_scam: 4.0   # score at or above -> Likely scam
+  suspicious: 1.5    # score at or above -> Suspicious
+hard:
+  likely_if_count: 2 # this many hard signals -> Likely scam regardless of score
+negative_cap: -1.5   # evidence that lowers suspicion can subtract at most this much in total
+llm:
+  weights:           # multiplied by the model's confidence
+    scam: 3.0
+    suspicious: 1.5
+    legitimate: -2.0
+    unclear: 0.0
+  min_confidence: 0.5     # ignore LLM answers below this confidence
+  skip_if_score_at_least: 5.5   # rules and lookups already conclusive (with a hard signal)
+  skip_if_words_below: 4        # too little text to be worth a call, unless signals fired
+not_enough:
+  min_words_for_no_red_flags: 8 # shorter messages with nothing found -> Not enough to judge
+reasons:
+  min: 2
+  max: 4

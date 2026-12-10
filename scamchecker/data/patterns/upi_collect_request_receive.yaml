@@ -1,0 +1,18 @@
+id: upi_collect_request_receive
+family: upi
+title: Enter PIN or scan QR to receive money
+description: The scammer sends a collect request or QR code and tells the victim to enter their UPI PIN
+  to receive money. Entering a PIN always sends money.
+phrases:
+- scan QR
+- enter PIN
+- receive money
+- collect request
+- accept request
+red_flags:
+- PIN asked to receive
+- Buyer on OLX or Marketplace
+- Urgent 'advance' payment
+examples:
+- I am sending a QR code, scan it and enter your UPI PIN to receive the advance for your bike.
+- Accept the request in PhonePe to get your Rs 5,000 cashback.

@@ -1,0 +1,18 @@
+id: loan_credit_card_limit
+family: loan_app
+title: Credit card limit increase or loan on card
+description: Offers a credit limit increase or loan on card and asks for card details and OTP, which are
+  used to make purchases.
+phrases:
+- credit limit
+- limit increase
+- card upgrade
+- lifetime free
+- OTP
+red_flags:
+- Asks for CVV or OTP
+- Call from personal number
+- Link to update card
+examples:
+- Your credit card limit can be increased to 3 lakh today. Share the OTP to confirm.
+- Lifetime free card upgrade, confirm card number and CVV.

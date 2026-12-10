@@ -1,0 +1,19 @@
+id: adviser_fake_sebi_registration
+family: adviser
+title: Fake or borrowed SEBI registration
+description: The 'adviser' quotes a SEBI registration number that does not exist or belongs to someone
+  else, to look legitimate.
+phrases:
+- SEBI registered
+- SEBI approved
+- registration no
+- INA
+- INH
+- research analyst
+red_flags:
+- Number not in SEBI's list
+- Name or contact does not match SEBI records
+- Payments to a personal account
+examples:
+- We are SEBI registered research analyst INH000099999. Pay Rs 15,000 for premium calls to our UPI.
+- SEBI approved advisory with 95% accuracy. Registration INA000000000.

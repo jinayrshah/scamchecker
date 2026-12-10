@@ -1,0 +1,19 @@
+id: adviser_pump_and_dump
+family: adviser
+title: Pump-and-dump 'operator' stock tip
+description: Hypes a small, illiquid stock as an 'operator call' or 'jackpot' so that victims buy while
+  the sender sells.
+phrases:
+- operator call
+- jackpot stock
+- multibagger
+- upper circuit
+- buy before
+- target
+red_flags:
+- Penny or SME stock
+- Urgency to buy now
+- Claims of insider news
+examples:
+- 'Operator news: XYZ Ltd will hit 3 upper circuits from Monday. Buy at any price, target 3x.'
+- Jackpot multibagger tip, 100% sure, only for our members.

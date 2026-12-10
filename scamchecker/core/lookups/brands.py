@@ -78,7 +78,7 @@ def check_brands(text: str, entities: list[Entity]) -> list[Signal]:
                     source=SignalSource.LOOKUP,
                     reason=(
                         f"The link {host} looks like {brand.name} but is not one of its official "
-                        f"websites ({', '.join(brand.domains[:2])})."
+                        f"websites ({', '.join([d for d in brand.domains if '.' in d][:2])})."
                     ),
                 )
             )

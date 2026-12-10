@@ -1,0 +1,20 @@
+id: adviser_fake_trading_app
+family: adviser
+title: Fake trading app with institutional account
+description: Victims are asked to install a trading app that is not a SEBI-registered broker. It shows
+  fake profits and blocks withdrawals until more 'tax' or 'fees' are paid.
+phrases:
+- institutional account
+- IPO allotment
+- block trade
+- OTC
+- trading app
+- withdrawal fee
+red_flags:
+- App not on SEBI's broker list
+- Guaranteed IPO allotment
+- Fees demanded before withdrawal
+examples:
+- Download our institutional trading app to get guaranteed IPO allotment and 20% discounted block deal
+  shares.
+- To withdraw your profit of Rs 8,40,000 please first pay 10% tax to the account given by customer service.

@@ -1,0 +1,19 @@
+id: loan_fake_nbfc_agent
+family: loan_app
+title: Fake NBFC or bank loan agent
+description: Someone claiming to be from a well-known lender offers a low-interest loan by phone or chat
+  and asks for fees or documents.
+phrases:
+- Bajaj Finance
+- low interest
+- pre-approved
+- loan officer
+- documents on WhatsApp
+red_flags:
+- Personal phone number
+- Fees to personal account
+- Fake approval letter
+examples:
+- I am calling from Bajaj Finserv, your pre-approved loan at 2% interest is ready, send Aadhaar and pay
+  1,500 charges.
+- Loan approval letter attached. Pay stamp duty to the agent's account.

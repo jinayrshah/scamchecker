@@ -1,0 +1,19 @@
+id: kyc_bank_account_block
+family: kyc
+title: Bank KYC or PAN update or account blocked
+description: SMS claims the bank account, YONO or netbanking will be blocked unless KYC or PAN is updated
+  through a link.
+phrases:
+- KYC update
+- PAN update
+- account blocked
+- YONO
+- netbanking suspended
+- click link
+red_flags:
+- Link to a non-bank website
+- Deadline of hours
+- Sent from a mobile number
+examples:
+- 'Dear customer your SBI YONO account will be blocked today. Update PAN: http://sbi-pan.top'
+- 'HDFC: KYC expired, netbanking suspended. Verify now at hdfc-kyc-verify.com'

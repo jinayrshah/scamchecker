@@ -1,0 +1,17 @@
+id: kyc_reward_points
+family: kyc
+title: Credit card reward points expiring
+description: Says reward points worth thousands will expire today and links to a fake page or app that
+  steals card details.
+phrases:
+- reward points
+- redeem
+- expire today
+- points worth
+red_flags:
+- Link not on the bank's domain
+- APK download
+- Asks for full card details
+examples:
+- 'Your 7,250 SBI Card reward points expire today. Redeem: sbicard-redeem.xyz'
+- Redeem ICICI reward points worth Rs 5,999 now, download app.
