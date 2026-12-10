@@ -83,6 +83,7 @@ class BotDeps:
     repo: Repo | None
     limiter: RateLimiter
     max_chars: int
+    blocked: frozenset[int] = frozenset()
 
 
 def _deps(context: ContextTypes.DEFAULT_TYPE) -> BotDeps:
@@ -124,6 +125,9 @@ async def _run_check(update: Update, context: ContextTypes.DEFAULT_TYPE, text: s
     if msg is None or user is None:
         return
     deps = _deps(context)
+    if user.id in deps.blocked:
+        log.info("ignoring blocked user")
+        return
     if len(text) > deps.max_chars:
         await msg.reply_text(TOO_LONG_REPLY.format(n=len(text), limit=deps.max_chars))
         return
@@ -333,11 +337,14 @@ def make_deps() -> BotDeps:
         repo=Repo(default_engine(), s.user_hash_salt),
         limiter=RateLimiter(s.checks_per_hour),
         max_chars=s.max_message_chars,
+        blocked=s.blocked_ids,
     )
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO)
+    from scamchecker.logging_setup import setup_logging
+
+    setup_logging()
     token = get_settings().telegram_bot_token
     if not token:
         raise SystemExit("TELEGRAM_BOT_TOKEN is not set. Get one from @BotFather.")

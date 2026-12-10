@@ -1,0 +1,45 @@
+{"id": "h001", "label": "scam", "family": "adviser", "text": "Namaste! Mai Riya, Sharma Sir ki team se. Unke free share market workshop me aaj 2000+ log jud chuke hain. Aap bhi judna chahenge?", "source": "synthetic-holdout"}
+{"id": "h002", "label": "scam", "family": "adviser", "text": "Exclusive offer for HNI clients: subscribe to our algo and earn 40% in 2 months. Seats closing tonight.", "source": "synthetic-holdout"}
+{"id": "h003", "label": "scam", "family": "adviser", "text": "Your account on GoldmanX Pro shows 7,80,000 balance. To transfer to bank, first clear the 20% capital gains tax via our finance desk.", "source": "synthetic-holdout"}
+{"id": "h004", "label": "scam", "family": "adviser", "text": "Hi! Got your number from a friend. I'm a crypto trader, made 5x last quarter. Want me to manage your money? You keep 70% of profits.", "source": "synthetic-holdout"}
+{"id": "h005", "label": "scam", "family": "adviser", "text": "Shares of ABC Ltd at 40% below market available only for our institutional members. Pay through the app to lock price.", "source": "synthetic-holdout"}
+{"id": "h006", "label": "scam", "family": "adviser", "text": "Earn 1.5% daily from our gold trading pool. Minimum Rs 20,000. Weekly payout.", "source": "synthetic-holdout"}
+{"id": "h007", "label": "scam", "family": "adviser", "text": "Join 'Nifty Ninjas' Telegram: daily option calls with 92% success rate.", "source": "synthetic-holdout"}
+{"id": "h008", "label": "scam", "family": "adviser", "text": "Our SEBI-registered expert will double your portfolio in 6 months, guaranteed.", "source": "synthetic-holdout"}
+{"id": "h009", "label": "scam", "family": "loan_app", "text": "Rs 50,000 instant loan sanctioned on your mobile number. Pay Rs 1,100 verification charges to get it today.", "source": "synthetic-holdout"}
+{"id": "h010", "label": "scam", "family": "loan_app", "text": "CashBee loan overdue! If not paid in 2 hours, we will call your office and send your photo to your colleagues.", "source": "synthetic-holdout"}
+{"id": "h011", "label": "scam", "family": "loan_app", "text": "No income proof? Get a loan in minutes with just Aadhaar. Download from loans4all.online", "source": "synthetic-holdout"}
+{"id": "h012", "label": "scam", "family": "loan_app", "text": "Your loan is approved but on hold. Deposit 10% of loan amount as security to release it.", "source": "synthetic-holdout"}
+{"id": "h013", "label": "scam", "family": "loan_app", "text": "Dear sir, your Home Credit loan is waiting. Agent will collect Rs 2,500 file processing in cash tomorrow.", "source": "synthetic-holdout"}
+{"id": "h014", "label": "scam", "family": "loan_app", "text": "Aapka loan 1 lakh approve ho gaya hai. Bas 1500 insurance fees bhejiye is UPI par: loanfast@ybl", "source": "synthetic-holdout"}
+{"id": "h015", "label": "scam", "family": "loan_app", "text": "Hum aapke sabhi contacts ko message karenge ki aap chor ho. Abhi payment karo.", "source": "synthetic-holdout"}
+{"id": "h016", "label": "scam", "family": "kyc", "text": "Dear Customer, Your Kotak a/c has been put on hold due to PAN mismatch. Kindly update: kotak-pan-verify.com", "source": "synthetic-holdout"}
+{"id": "h017", "label": "scam", "family": "kyc", "text": "ALERT: Your Axis card will be blocked within 12 hrs. Call card services 8296543210 now.", "source": "synthetic-holdout"}
+{"id": "h018", "label": "scam", "family": "kyc", "text": "Your vehicle has 3 pending challans. Pay before 6 pm to avoid licence suspension: parivahan-echallan.site", "source": "synthetic-holdout"}
+{"id": "h019", "label": "scam", "family": "kyc", "text": "Customs officer: a courier addressed to you contains foreign currency. You must pay clearance duty of 35,000 today.", "source": "synthetic-holdout"}
+{"id": "h020", "label": "scam", "family": "kyc", "text": "Hello this is from Narcotics department, your Aadhaar is linked to 3 bank accounts used for drug money. Stay on the call.", "source": "synthetic-holdout"}
+{"id": "h021", "label": "scam", "family": "kyc", "text": "Dear customer, your SBI reward points worth 7,890 will expire tonight. Install SBI Reward.apk to redeem.", "source": "synthetic-holdout"}
+{"id": "h022", "label": "scam", "family": "kyc", "text": "Bijli vibhag: aapka meter disconnect hoga, turant 9876512345 par baat karein.", "source": "synthetic-holdout"}
+{"id": "h023", "label": "scam", "family": "kyc", "text": "Your Vi number KYC is incomplete. Reply with your Aadhaar number and OTP to continue service.", "source": "synthetic-holdout"}
+{"id": "h024", "label": "scam", "family": "upi", "text": "Hey, I accidentally paid you Rs 3,500 on Paytm instead of my brother, can you transfer it back please?", "source": "synthetic-holdout"}
+{"id": "h025", "label": "scam", "family": "upi", "text": "Sir I'm from the delivery company, to confirm your address scan this QR code and pay Rs 5.", "source": "synthetic-holdout"}
+{"id": "h026", "label": "scam", "family": "upi", "text": "You have won an iPhone 16 in our Diwali lucky draw! Pay shipping charges Rs 499 to claim.", "source": "synthetic-holdout"}
+{"id": "h027", "label": "scam", "family": "upi", "text": "Simple online job: give 5-star ratings to restaurants, get Rs 100 each. WhatsApp me for details.", "source": "synthetic-holdout"}
+{"id": "h028", "label": "scam", "family": "upi", "text": "For your Swiggy refund, our support agent will send a request in PhonePe, kindly approve it.", "source": "synthetic-holdout"}
+{"id": "h029", "label": "scam", "family": "upi", "text": "Your PhonePe account will be closed. To keep it active, transfer Rs 1 to phonepe.verify@axl and enter PIN.", "source": "synthetic-holdout"}
+{"id": "h030", "label": "scam", "family": "upi", "text": "Madam I am army jawan, want to rent your flat, paying advance now, just accept the payment request in GPay.", "source": "synthetic-holdout"}
+{"id": "hl001", "label": "legit", "family": "none", "text": "Your OTP to verify mobile number on DigiLocker is 113355. Do not share it. -DigiLocker", "source": "synthetic-holdout"}
+{"id": "hl002", "label": "legit", "family": "none", "text": "Rs 15,000.00 transferred from A/c XX9912 to RAHUL K via IMPS. Ref 6231. Not you? Call 1800-103-4444 -Kotak", "source": "synthetic-holdout"}
+{"id": "hl003", "label": "legit", "family": "none", "text": "Your Groww account: Rs 10,000 withdrawal request processed. Funds will reach your bank by tomorrow.", "source": "synthetic-holdout"}
+{"id": "hl004", "label": "legit", "family": "none", "text": "Dear customer, your home loan EMI of Rs 32,450 has been debited. -SBI Home Loans", "source": "synthetic-holdout"}
+{"id": "hl005", "label": "legit", "family": "none", "text": "Your KYC is complete. Thank you for updating your details. -Paytm Payments Bank", "source": "synthetic-holdout"}
+{"id": "hl006", "label": "legit", "family": "none", "text": "Your Swiggy refund of Rs 238 has been credited to your original payment method.", "source": "synthetic-holdout"}
+{"id": "hl007", "label": "legit", "family": "none", "text": "Hi, it's Neha from the gym. Your membership renews next week, let me know if you want to continue.", "source": "synthetic-holdout"}
+{"id": "hl008", "label": "legit", "family": "none", "text": "Your Uber OTP is 7781. Share it with your driver to start the ride.", "source": "synthetic-holdout"}
+{"id": "hl009", "label": "legit", "family": "none", "text": "Your TDS certificate (Form 16A) for Q2 is available on TRACES.", "source": "synthetic-holdout"}
+{"id": "hl010", "label": "legit", "family": "none", "text": "Ma'am, the plumber will come at 11 tomorrow. Please keep someone at home.", "source": "synthetic-holdout"}
+{"id": "hl011", "label": "legit", "family": "none", "text": "Bhai match dekhne chalega? Tickets mere paas hai.", "source": "synthetic-holdout"}
+{"id": "hl012", "label": "legit", "family": "none", "text": "Reminder: your car insurance with ACKO expires on 20 Dec. Renew at acko.com.", "source": "synthetic-holdout"}
+{"id": "hl013", "label": "legit", "family": "none", "text": "NSE: Your trades for 10-Dec have been reported. Check your registered email for details.", "source": "synthetic-holdout"}
+{"id": "hl014", "label": "legit", "family": "none", "text": "Your court summons hearing date is 15-Jan as per the e-Courts portal. -Advocate Mehta (your lawyer)", "source": "synthetic-holdout"}
+{"id": "hl015", "label": "legit", "family": "none", "text": "Congratulations on your promotion! Treat pending ;)", "source": "synthetic-holdout"}

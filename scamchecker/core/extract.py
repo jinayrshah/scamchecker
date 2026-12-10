@@ -235,7 +235,7 @@ _MULT = {
 }
 
 _PERIOD = (
-    r"(?:daily|per\s+day|a\s+day|every\s+day|weekly|per\s+week|a\s+week|monthly|per\s+month|"
+    r"(?:daily|per\s+day|a\s+day|every\s+day|yesterday|today|in\s+a\s+day|weekly|per\s+week|a\s+week|monthly|per\s+month|"
     r"a\s+month|every\s+month|this\s+month|this\s+week|har\s+mahine|हर\s*महीने|महीने|p\.?m\.?|per\s+annum|p\.?a\.?|yearly|annual(?:ly)?|"
     r"in\s+\d+\s+(?:days?|weeks?|months?)|roz|rozana|mahina|mahine|har\s+mahine|प्रति\s*माह|रोज़?)"
 )

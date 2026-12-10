@@ -17,6 +17,7 @@ log = logging.getLogger(__name__)
 
 EngineContext = LookupContext
 _context = LookupContext()
+MAX_TEXT_CHARS = 10_000  # hard cap inside the engine; adapters apply their own smaller limit
 
 
 def configure(context: LookupContext) -> None:
@@ -31,6 +32,7 @@ def get_context() -> LookupContext:
 
 async def check(text: str, context: LookupContext | None = None) -> Verdict:
     ctx = context or _context
+    text = text[:MAX_TEXT_CHARS]
     started = time.monotonic()
     entities = extract(text)
     signals = rules.evaluate(text, entities)

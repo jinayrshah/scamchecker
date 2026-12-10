@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     user_hash_salt: str = "dev-only-salt-change-me"
     checks_per_hour: int = 20
     max_message_chars: int = 4000
+    # Comma-separated Telegram user ids the bot ignores (abuse block list).
+    blocked_user_ids: str = ""
+
+    @property
+    def blocked_ids(self) -> frozenset[int]:
+        return frozenset(int(x) for x in self.blocked_user_ids.split(",") if x.strip().isdigit())
 
     scamchecker_live_tests: bool = False
 

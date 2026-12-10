@@ -64,6 +64,7 @@ rules:
       - '(accept|approve)\W+(\w+\W+){0,4}(collect )?request\W+(\w+\W+){0,6}(receive|get|credit|claim|refund|cashback)'
       - '(receive|get|claim)\W+(\w+\W+){0,6}(enter|put)\W+(\w+\W+){0,3}(upi )?pin'
       - 'पिन\s*(\S+\s+){0,4}(डालें|डालो)\S*\s*(\S+\s+){0,6}(प्राप्त|मिलेंगे|मिलेगा)'
+      - '(cashback|refund|prize|reward|payment|paisa|paise)\W+(\w+\W+){0,10}(collect request|accept (the )?(payment )?request|request accept)'
     examples:
       fire:
         - Scan this QR code to receive Rs 5000 cashback in your account.
@@ -107,7 +108,7 @@ rules:
   # ---------------------------------------------------------------- pressure (hi)
   - id: urgency_deadline
     family: generic
-    weight: 1.5
+    weight: 1
     reason: It pushes you to act immediately or before a short deadline. Scammers rush people so they don't stop to check.
     any:
       - 'within (the next )?\d+\s*(hours?|hrs?|minutes?|mins?)'
@@ -152,6 +153,7 @@ rules:
       - '(केवाईसी|पैन)\s*(\S+\s+){0,3}(अपडेट|समाप्त|लंबित)'
     unless:
       - 'visit (your )?(nearest|home) branch'
+      - '(successfully|has been|have been|was) (updated|verified|linked|completed)'
     examples:
       fire:
         - Your KYC has expired. Click the link to update immediately.
@@ -189,6 +191,7 @@ rules:
       - 'किसी को (मत|न) बताएं'
     unless:
       - "(don.t|do not|never) (tell|share).{0,20}(otp|pin|password|cvv)"
+      - '\b(otp|one[- ]time password|verification code)\b'
     examples:
       fire:
         - This is a confidential investigation. Do not tell anyone in your family.
@@ -276,6 +279,9 @@ rules:
       - '\b(guaranteed|assured|fixed|confirmed|sure[- ]?shot|risk[- ]free|zero[- ]risk|no[- ]risk|100% safe)\s+(\S+\s+){0,3}(returns?|profits?|income|gains?|earnings?)'
       - '(returns?|profits?)\s+(are |is )?(guaranteed|assured)'
       - '\b(pakka|guaranteed|fix)\s+(munafa|return|profit|kamai)'
+      - '\b(profit|return|munafa|kamai)\s+(pakka|guaranteed|fix)\b'
+      - '\b(zero|no) risk\b'
+      - '\bguaranteed (buy ?back|refund of capital)\b'
       - '(गारंटी|गारंटीड|निश्चित|पक्का)\s*(\S+\s+){0,2}(रिटर्न|मुनाफा|लाभ|कमाई)'
     examples:
       fire:
@@ -358,6 +364,9 @@ rules:
       - '\b(100|9\d)\s*% (accurate|accuracy|sure|success)'
       - '\b(jackpot (stock|call|tip)|operator (call|stock|news)|multibagger (tip|call)|sure[- ]?shot (call|tip|stock)|premium (tips|calls))\b'
       - '\b(free|daily) (stock|share|intraday|option|f&o) (tips|calls)\b'
+      - '\bupper circuits?\b'
+      - '\boperator (ki|ka|ke) (khabar|news|tip|call)'
+      - '\bpre[- ]ipo shares?\b'
     examples:
       fire:
         - 100% accurate intraday calls. Join premium tips today.
@@ -374,7 +383,9 @@ rules:
     reason: It asks you to pay a fee (processing, file, GST or insurance charge) before a loan is released. RBI-regulated lenders deduct fees from the loan; they never collect them upfront.
     all:
       - ['\b(loan|lone|karz|rin|ऋण|लोन)\b']
-      - ['\b(processing|file|registration|gst|insurance|verification|stamp|documentation|approval|security|advance)\s+(fee|fees|charge|charges|amount|deposit)\b', '(fee|charges?) (pay|jama|bhare|bharo|kare|karo)', '(शुल्क|फीस)']
+      - ['\b(processing|file|registration|gst|insurance|verification|stamp|documentation|approval|security|advance|legal|tds)\s+(fee|fees|charge|charges|amount|deposit|duty)\b', '(fee|charges?) (pay|jama|bhare|bharo|kare|karo)', '(शुल्क|फीस)', '\b(pay|paid|deposit)\W+(\w+\W+){0,6}(before|to release|for release|prior to|to get)\W+(\w+\W+){0,3}(loan|disburs\w*|amount|funds|money)', '\b(gst|tds|stamp duty|charges?|fee)\W+(\w+\W+){0,5}(before|prior to)\W+(\w+\W+){0,2}disburs', '\bpay\W+(\w+\W+){0,4}(to )?(upgrade|improve|increase|fix|repair) (your )?(cibil|credit score)', '\bwith (rs\.?|₹)\s?[\d,]+ (fee|charges?)\b']
+    unless:
+      - '\b(deducted|has been disbursed|disbursed to your)\b'
     examples:
       fire:
         - Your loan of Rs 2 lakh is approved. Pay processing fee of Rs 1,999 to release it.
@@ -410,6 +421,9 @@ rules:
       - '(send|message|call|inform|whatsapp)\W+(\w+\W+){0,3}(all )?(your )?(contacts|relatives|family members|friends|contact list)'
       - '(contacts|relatives|rishtedaron|ghar walon) (ko|ko bhi) (bhej|bata|call|message)'
       - '(रिश्तेदारों|संपर्कों) को'
+      - '(photos?|pictures?|pics?)\W+(\w+\W+){0,4}(sent|send|shared|share|viral|post(ed)?)\W+(\w+\W+){0,4}(family|contacts|relatives|friends|everyone|sabko)'
+      - '\bphotos?\W+(\w+\W+){0,3}viral'
+      - '(warna|nahi toh|otherwise)\W+(\w+\W+){0,4}(log aayenge|ghar aayenge|ghar pe aayenge|police|jail|office se)'
     examples:
       fire:
         - Pay today or we will send your morphed photos to all your contacts.
@@ -444,6 +458,8 @@ rules:
       - '(galti se|galati se)\W+(\w+\W+){0,4}(bhej|transfer|aa gaye|chale gaye)'
       - '(please )?(return|refund|send back|wapas kar|wapas bhej)\W+(\w+\W+){0,3}(the )?(money|amount|paise|paisa)'
       - 'गलती से'
+      - '\b(wrongly|mistakenly|accidentally|galti se)\s+(sent|transferred|paid|credited|bhej)'
+      - '\b(please |pls |kindly )?send (it |the money |the amount )?back\b'
     examples:
       fire:
         - Sir I have sent Rs 5000 by mistake to your number, please return the money.
@@ -510,7 +526,7 @@ rules:
     weight: 2
     reason: It claims a parcel is held, seized or needs customs fees. Courier and customs scams start this way.
     any:
-      - '(parcel|package|courier|shipment|consignment)\W+(\w+\W+){0,5}(seized|held|stuck|on hold|detained|returned|illegal|drugs|contraband)'
+      - '(parcel|package|courier|shipment|consignment)\W+(\w+\W+){0,10}(seized|held|stuck|on hold|detained|returned|illegal|drugs|contraband)'
       - '\b(customs (duty|clearance|fee)|clearance charges?)\b'
       - '(drugs|narcotics|passports?|md(m|ma))\W+(\w+\W+){0,4}(found|detected) in (your )?(parcel|package)'
     examples:
@@ -528,7 +544,7 @@ rules:
     reason: It claims police, CBI, ED or customs officials are investigating you and demand you stay on a call or pay. "Digital arrest" does not exist in Indian law.
     any:
       - 'digital(ly)? arrest'
-      - '\b(cbi|ed|enforcement directorate|narcotics|ncb|crime branch|cyber cell|mumbai police|trai)\b\W+(\w+\W+){0,8}(case|investigation|warrant|arrest|fir|complaint|legal action|money laundering)'
+      - '\b(cbi|ed|enforcement directorate|narcotics|ncb|crime branch|cyber cell|cyber police|mumbai police|trai)\b\W+(\w+\W+){0,12}(case|investigation|warrant|arrest|fir|complaint|legal action|money laundering|illegal activit\w+)'
       - '\b(arrest warrant|money laundering case|non[- ]bailable warrant)\b'
       - '(डिजिटल अरेस्ट|गिरफ्तारी वारंट)'
     examples:
@@ -549,6 +565,10 @@ rules:
       - '\b(part[- ]time|work from home|online) (job|work|task)\W+(\w+\W+){0,8}(earn|daily|salary|income|rs|₹)'
       - '\b(daily|simple|easy) tasks?\W+(\w+\W+){0,6}(earn|rs|₹|commission)'
       - '\b(ghar baithe|ghar se)\s+(kamaye|kamao|kamai|paise kamaye)'
+      - '\b(merchant|prepaid|premium|vip|paid) tasks?\b'
+      - '\btasks?\W+(\w+\W+){0,6}(withdraw|commission|deposit)'
+      - '\bearn\W+(\w+\W+){0,6}(for every|per|each) (like|follow|review|task|video|page|rating|post)'
+      - '\b(follow|like|subscribe)\W+(\w+\W+){0,4}(instagram|youtube|facebook|pages?|channels?)\W+(\w+\W+){0,6}(earn|paid|payment|rs|₹)'
       - 'घर बैठे\s*(\S+\s+){0,2}(कमाएं|कमाई)'
     examples:
       fire:
@@ -583,6 +603,7 @@ rules:
     any:
       - '\bsim\W+(\w+\W+){0,4}(blocked|deactivated|suspended|band|expire)'
       - '\b(upgrade|convert|activate)\W+(\w+\W+){0,2}(to )?(e-?sim|5g sim)'
+      - '\b(mobile |phone )?number\W+(\w+\W+){0,3}(will be |shall be )(disconnected|blocked|suspended|deactivated)'
     examples:
       fire:
         - Your SIM will be blocked in 2 hours due to incomplete KYC.
@@ -690,7 +711,7 @@ rules:
     reason: It looks like a "customer care" contact for a refund or failed payment. Scammers post fake helpline numbers online.
     any:
       - '(customer care|helpline|support)\W+(\w+\W+){0,6}(refund|failed transaction|money deducted|cashback|reversal)'
-      - '(refund|failed transaction|money deducted|reversal)\W+(\w+\W+){0,6}(customer care|helpline|call)'
+      - '(refund|failed transaction|money deducted|amount debited|reversal)\W+(\w+\W+){0,6}(customer care|helpline|call|support|contact)'
     examples:
       fire:
         - For refund of failed transaction call customer care 9876543210.
@@ -733,3 +754,101 @@ rules:
       no_fire:
         - Please ignore my previous message, wrong number.
         - Is this message safe? Someone sent it to my mom.
+
+  # ---------------------------------------------------------------- added in Stage 5 tuning
+  - id: withdrawal_fee
+    family: adviser
+    weight: 3
+    hard: true
+    reason: It says your profits or funds are locked until you pay a tax, fee or deposit. Real brokers and banks deduct taxes themselves and never ask for money to release your money.
+    any:
+      - '\b(withdraw\w*|release|unlock|unfreeze)\W+(\w+\W+){0,8}(needs?|requires?|pay|after paying|first pay)\W+(\w+\W+){0,4}(tax|gst|tds|fee|charges?|deposit|commission)'
+      - '\b(profit|funds?|amount|money|shares?|allotment)\W+(\w+\W+){0,4}(is |are |has been )?(frozen|locked|on hold|blocked)\W+(\w+\W+){0,8}(pay|deposit)'
+      - '\bpay\W+(\w+\W+){0,4}(tax|gst|tds|fee|charges?)\W+(\w+\W+){0,4}(on (your )?profit|to (release|withdraw|unlock))'
+      - '\b(deposit|pay)\W+(\w+\W+){0,6}(to unlock|to release|to withdraw)'
+    examples:
+      fire:
+        - Withdrawal needs 15% service tax paid first to the company account.
+        - Your demat profit of 3.4 lakh is frozen. Pay 18% GST on profit to release funds.
+      no_fire:
+        - Your withdrawal of Rs 10,000 has been processed to your bank account.
+        - TDS of Rs 412 has been deducted on your FD interest.
+
+  - id: investment_group_recruitment
+    family: adviser
+    weight: 2
+    reason: It recruits you into a stock, trading or investment group or "class" run by a mentor or professor. Fake trading groups start exactly like this.
+    any:
+      - '\b(stock|trading|investment|share market|stock market|wealth|options?|nifty|crypto)\s+(group|club|class|community|mentorship|masterclass|learning group|course)\b'
+      - '\b(assistant|secretary) (of|to) (prof|professor|dr|mr|ms|mrs|sir)\b'
+      - '\bvip (members?|group|channel|club)\b'
+      - '\bpremium (group|channel|membership)\b'
+      - '\b(your )?(mentor|professor|teacher|coach)\W+(\w+\W+){0,6}(added you|trade|assignment|deposit)'
+    examples:
+      fire:
+        - Our free stock group gave 18% profit yesterday. Reply 1 to join.
+        - Your mentor Ms. Kavya has added you. Today's assignment is to deposit 10,000.
+      no_fire:
+        - The book club meets on Sunday.
+        - Our company's investment team has published the annual report.
+
+  - id: regulator_approval_claim
+    family: generic
+    weight: 1.5
+    reason: It claims approval from RBI, SEBI or the government to sound trustworthy. Regulators don't endorse individual offers in messages.
+    any:
+      - '\b(rbi|sebi|government|govt|npci|reserve bank)\s+(approved|registered|certified|authori[sz]ed|backed|guaranteed)\s+(company|app|scheme|loan|plan|platform|nbfc)'
+      - '\bgovernment scheme\b'
+      - '\bfully legal\b'
+    examples:
+      fire:
+        - Our RBI approved company is fully legal.
+        - Mudra loan up to 10 lakh, government scheme, apply now.
+      no_fire:
+        - RBI has kept the repo rate unchanged.
+        - The government announced a new budget.
+
+  - id: not_you_call_mobile
+    family: kyc
+    weight: 2
+    reason: It reports a payment or problem and tells you to call a personal mobile number "if it wasn't you". Banks give toll-free numbers, not mobiles.
+    any:
+      - '(if not (you|done by you)|not you\?|did not make|didn.t make|not done by you)\W+(\w+\W+){0,8}(call|contact|whatsapp|message)'
+    entity: mobile_present
+    examples:
+      fire:
+        - Your card was charged Rs 49,999. If not you, call 8123456790 to cancel.
+        - If not done by you, contact our officer on 9876501234.
+      no_fire:
+        - Rs 1,250 debited. Not you? Call 1800-425-3800.
+        - If not done by you, call your bank immediately.
+
+  - id: ivr_press_key
+    family: generic
+    weight: 1
+    reason: It is a recorded call that asks you to press a key to speak to an "officer". Scam calls about parcels, police and TRAI use this.
+    any:
+      - '\bpress (1|9|0|one|nine|zero)\b\W+(\w+\W+){0,6}(officer|executive|speak|talk|connect|agent)'
+    examples:
+      fire:
+        - Press 9 to talk to officer.
+        - Press 1 to speak to the customs officer.
+      no_fire:
+        - Press 1 for English.
+        - Press the button to start the washing machine.
+
+  - id: safe_account_transfer
+    family: generic
+    weight: 3
+    hard: true
+    reason: It asks you to move your money to a "safe", "secure" or "RBI verification" account. No police, RBI or bank ever does this.
+    any:
+      - '\b(transfer|move|send|deposit)\W+(\w+\W+){0,5}(to )?(the |a |an )?(rbi |safe |secure |verification |government |escrow )+(safe |secure |verification )?account'
+      - '\b(rbi|safe|secure|verification) account\W+(\w+\W+){0,8}(returned|refunded|verify|verification)'
+    examples:
+      fire:
+        - Transfer your savings to the RBI safe account for verification; it will be returned.
+        - Move your funds to a secure account immediately.
+      no_fire:
+        - Transfer money to your savings account using NEFT.
+        - Your account is secure with two-factor login.

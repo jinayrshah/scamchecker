@@ -25,6 +25,35 @@ Defaults chosen so work could continue. Each can be changed.
 
 ## Stages
 
+### Stage 5: Evaluation and hardening (harness done; accuracy target NOT yet verified)
+
+Built: `data/eval/eval_v1.jsonl` (100 scam across the four families, 50 legit including
+bank OTPs, debit alerts, broker and loan messages as hard negatives) and
+`data/eval/holdout_v1.jsonl` (30 scam, 15 legit, written after tuning). All synthetic.
+`scripts/evaluate.py` prints precision, recall, per-family recall, confusion matrix,
+latency, misses and false alarms per file, and writes `docs/EVAL.md` with `--write`
+(`--llm` adds the configured LLM). Tuning: 6 new rules (withdrawal fee, investment group
+recruitment, regulator approval claim, "if not you call <mobile>", IVR "press 9", safe-account
+transfer), broader phrasings on 11 rules, lower weight for bare urgency, and `unless`
+clauses for confirmations ("successfully updated", fees already deducted, OTP messages).
+Hardening: `logging_setup.py` (JSON logs with phone/UPI/account/card/Aadhaar/PAN masked,
+httpx URL logging silenced so API keys never hit logs), 10,000-character cap inside the
+engine (4,000 in the bot), daily LLM budget (`LLM_DAILY_BUDGET`, default 400, from Stage 3),
+abuse block list (`BLOCKED_USER_IDS`). Regression tests guard the eval numbers.
+
+Results (rules + offline lookups, no LLM): tuning set 98% recall / 100% precision (was 74% /
+94.9% before tuning); **held-out set 73.3% recall / 95.7% precision**. No legit OTP is marked
+Likely scam on either set; p95 latency is a few milliseconds without network calls.
+
+Criterion status: "recall ≥ 90% with precision ≥ 85%" is **not met in a trustworthy way**.
+It passes only on the set the rules were tuned on. Meeting it honestly needs real messages
+and the LLM layer switched on, both of which need Bhagya (keys and data). Per the plan, the
+criterion was not weakened; the regression test on the holdout uses the measured baseline.
+Known holdout misses: workshop recruitment in Hinglish, discounted "institutional" shares,
+loan harassment aimed at colleagues, no-documents loan with a plain link, cash collection of
+loan fees, customs duty demand, "scan QR to confirm address", "accept payment request" from
+a "jawan". Known false alarm: Uber ride OTP ("share it with your driver").
+
 ### Stage 4: Bot experience (done, not yet run against real Telegram)
 
 Built: `adapters/telegram_bot.py` with handlers for plain text, forwarded messages and
@@ -136,6 +165,7 @@ a mocked update. Not verified: running against real Telegram (needs a bot token)
 
 ## Needs from Bhagya
 
+- Real evaluation messages: about 100 scam (25 per family) and 50 genuine ones, personal details removed. Forwarding your own spam is fastest. Drop them in `scamchecker/data/eval/` in the same JSONL format with `"source": "real"`
 - A long random `USER_HASH_SALT` for production (any 32+ character random string)
 - Telegram bot token from @BotFather (set `TELEGRAM_BOT_TOKEN`)
 - Gemini API key from Google AI Studio (`GEMINI_API_KEY`)
@@ -146,4 +176,4 @@ a mocked update. Not verified: running against real Telegram (needs a bot token)
 
 ## Next stage
 
-Stage 5: evaluation and hardening.
+Stage 6: deploy and beta.
