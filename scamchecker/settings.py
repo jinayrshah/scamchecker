@@ -1,0 +1,34 @@
+"""Configuration read from environment variables (and a local .env file)."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    telegram_bot_token: str = ""
+
+    llm_primary: str = "gemini"
+    llm_fallback: str = "groq"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash-lite"
+    groq_api_key: str = ""
+    groq_model: str = "openai/gpt-oss-20b"
+    llm_timeout_seconds: float = 6.0
+
+    google_safe_browsing_api_key: str = ""
+    lookup_timeout_seconds: float = 4.0
+
+    database_url: str = "sqlite:///./scamchecker.db"
+    turso_auth_token: str = ""
+
+    scamchecker_live_tests: bool = False
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
