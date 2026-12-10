@@ -49,6 +49,31 @@ class Report(SQLModel, table=True):
     created_at: datetime = Field(default_factory=_now)
 
 
+class Check(SQLModel, table=True):
+    """One check. Text is kept only if the user reports it or gives feedback."""
+
+    id: str = Field(primary_key=True)
+    user_hash: str = Field(index=True)
+    text_hash: str = Field(index=True)
+    text: str | None = None
+    level: str = ""
+    family: str = ""
+    score: float = 0.0
+    signal_ids: str = ""  # comma-separated
+    llm_used: bool = False
+    latency_ms: int = 0
+    reported: bool = False
+    created_at: datetime = Field(default_factory=_now)
+
+
+class Feedback(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    check_id: str = Field(index=True)
+    user_hash: str = Field(index=True)
+    helpful: bool
+    created_at: datetime = Field(default_factory=_now)
+
+
 def make_engine(url: str | None = None, auth_token: str | None = None) -> Engine:
     s = get_settings()
     url = url or s.database_url

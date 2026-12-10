@@ -48,6 +48,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 # Long regexes read better on one line.
 "scamchecker/core/extract.py" = ["E501"]
 "scamchecker/core/llm/masking.py" = ["E501"]
+"tests/*" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
