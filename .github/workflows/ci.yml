@@ -18,3 +18,20 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t scamchecker:ci .
+      - name: Container serves /health without any secrets
+        run: |
+          docker run -d --name sc -p 8000:8000 -e PORT=8000 scamchecker:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then exit 0; fi
+            sleep 2
+          done
+          docker logs sc
+          exit 1
+      - name: Turso driver is installed in the image
+        run: docker run --rm scamchecker:ci python -c "import sqlalchemy_libsql, sentry_sdk; print('ok')"

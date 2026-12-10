@@ -1,0 +1,18 @@
+name: Keep the Render service awake
+
+# Optional. Render's free service sleeps after 15 idle minutes and takes about a minute to
+# wake. Set the repository variable KEEPALIVE_URL (e.g. https://<app>.onrender.com/health)
+# to enable; without it the job is skipped and uses no runner minutes. One always-on free
+# service fits within Render's 750 free instance hours a month. An external free uptime
+# monitor (e.g. UptimeRobot) is a more punctual alternative; GitHub may delay cron runs.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: vars.KEEPALIVE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 90 "${{ vars.KEEPALIVE_URL }}" || true
