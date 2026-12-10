@@ -9,6 +9,7 @@ from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandl
 
 from scamchecker.core import pipeline
 from scamchecker.settings import get_settings
+from scamchecker.wiring import configure_engine
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +44,7 @@ def main() -> None:
     token = get_settings().telegram_bot_token
     if not token:
         raise SystemExit("TELEGRAM_BOT_TOKEN is not set. Get one from @BotFather.")
+    configure_engine()
     build_application(token).run_polling()
 
 

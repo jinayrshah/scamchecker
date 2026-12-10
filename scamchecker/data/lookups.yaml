@@ -1,0 +1,21 @@
+# Tuning for registry and URL lookups. No code change needed to adjust these.
+
+# A "not in the registry" result only counts when the registry table has at least this many
+# rows. Below that, the data is treated as missing and the lookup returns unknown.
+min_rows:
+  sebi: 500
+  lenders: 200
+
+fuzzy:
+  sebi_name_min_score: 90   # rapidfuzz token_set_ratio for a name-only match (soft)
+  lender_min_score: 88
+
+domain_age_days:
+  very_new: 30   # hard-ish signal
+  new: 180       # soft signal
+
+reported:
+  soft_after: 1  # reports needed for a soft signal
+  hard_after: 3  # independent reports needed for a hard signal
+
+cache_ttl_seconds: 21600  # 6 hours for network lookups

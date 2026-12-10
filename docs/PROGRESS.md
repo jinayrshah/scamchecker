@@ -25,6 +25,32 @@ Defaults chosen so work could continue. Each can be changed.
 
 ## Stages
 
+### Stage 2: Registry and URL lookups (done, live sources unverified)
+
+Built: `docs/SOURCES.md` (status, format and terms of each source). `storage/db.py` with
+SQLModel tables (SEBI intermediaries, lenders/DLAs, bad URLs, user reports) and `SqlRegistry`;
+works on a SQLite file and on Turso through `sqlalchemy-libsql` (optional extra `turso`).
+Lookups in `core/lookups/`: `sebi.py` (reg number found / not found / claim without number),
+`rbi.py` (fuzzy app and lender match with rapidfuzz), `urls.py` (shortener expansion, Safe
+Browsing, RDAP domain age, feed table), `brands.py` (lookalike and typosquat domains against
+`data/brands.yaml`, 63 brands), `reported.py` (users' reports, soft at 1 and hard at 3 distinct
+reporters). `runner.py` runs them concurrently with a 4 s timeout each; any error or timeout
+gives no signal. Ingest: `ingest/sebi.py`, `ingest/rbi.py`, `ingest/urlfeeds.py`, all guarded
+against loading a suspiciously small result. `wiring.py` connects storage at bot startup.
+
+Verified (tests): a known registered adviser matches; a made-up number gives a hard signal;
+an empty registry gives unknown, not "unregistered"; lookalike bank domains are flagged and
+official ones are not; all network calls are mocked; an exploding store and a slow store never
+crash `check()`. Network lookups are off unless `wiring.configure_engine()` turns them on.
+
+Decisions: "not found" only counts once a registry has a minimum row count
+(`data/lookups.yaml`). A real SEBI number lowers the score only slightly, since scammers copy
+real numbers. The build container could not reach SEBI, RBI or feed hosts, so parsers were
+built against fixtures; see `docs/SOURCES.md` for what must be confirmed on first live run.
+
+Deferred: SEBI listing pagination and confirmed intmIds; the exact RBI DLA page URL; SEBI and
+RBI unauthorised-entity blocklists (manual seed).
+
 ### Stage 1: Extraction and rules (done)
 
 Built: `core/extract.py` (URLs incl. defanged, shortened and bare-IP links; UPI IDs vs e-mails
@@ -59,7 +85,10 @@ a mocked update. Not verified: running against real Telegram (needs a bot token)
 - Telegram bot token from @BotFather (set `TELEGRAM_BOT_TOKEN`)
 - Gemini API key from Google AI Studio (`GEMINI_API_KEY`)
 - Groq API key (`GROQ_API_KEY`)
+- Google Safe Browsing API key (`GOOGLE_SAFE_BROWSING_API_KEY`), free, non-commercial use
+- Optional: URLhaus Auth-Key (`URLHAUS_AUTH_KEY`), free sign-up at abuse.ch
+- One live run of `python -m scamchecker.ingest.sebi --fetch` from a machine that can reach sebi.gov.in, to confirm the page format
 
 ## Next stage
 
-Stage 2: registry and URL lookups.
+Stage 3: LLM, pattern cards and scoring.

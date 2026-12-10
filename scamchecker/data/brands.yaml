@@ -1,0 +1,75 @@
+# Official domains for brands scammers imitate. Used for lookalike-link detection.
+# keywords: lowercase strings that, if they appear in a link's host, suggest the link claims
+#           to be this brand. Keep them distinctive (>= 3 chars) to avoid false matches.
+# domains:  registered domains the brand really uses. A host is official if it equals one of
+#           these or ends with "." + one of them.
+# Compiled from public knowledge on 2026-12-10; spot-check before relying on it.
+brands:
+  # Banks
+  - {name: State Bank of India, keywords: [sbi, onlinesbi, yonosbi, sbionline], domains: [sbi, sbi.co.in, onlinesbi.sbi, onlinesbi.com, sbicard.com, sbilife.co.in, sbimf.com, sbisecurities.in, yonosbi.com, bank.sbi, retail.sbi, sbicaps.com, sbigeneral.in, sbipensionfunds.com, sbifoundation.in]}
+  - {name: HDFC Bank, keywords: [hdfc], domains: [hdfcbank.com, hdfc.com, hdfcbank.bank.in, hdfcsec.com, hdfcfund.com, hdfclife.com, hdfcergo.com, payzapp.in]}
+  - {name: ICICI Bank, keywords: [icici], domains: [icicibank.com, icicidirect.com, iciciprulife.com, icicilombard.com, icicipruamc.com, icicibank.bank.in]}
+  - {name: Axis Bank, keywords: [axisbank, axis-bank], domains: [axisbank.com, axisbank.co.in, axisdirect.in, axismf.com, axisbank.bank.in]}
+  - {name: Kotak Mahindra Bank, keywords: [kotak], domains: [kotak.com, kotaksecurities.com, kotakmf.com, kotak.bank.in]}
+  - {name: Punjab National Bank, keywords: [pnbindia, pnb-], domains: [pnbindia.in, pnb.co.in, netpnb.com, pnb.bank.in]}
+  - {name: Bank of Baroda, keywords: [bankofbaroda, bobibanking, bob-], domains: [bankofbaroda.in, bankofbaroda.com, bobibanking.com, bobfinancial.com, bankofbaroda.bank.in]}
+  - {name: Canara Bank, keywords: [canarabank, canara], domains: [canarabank.com, canarabank.in, canarabank.bank.in]}
+  - {name: Union Bank of India, keywords: [unionbank], domains: [unionbankofindia.co.in, unionbankonline.co.in, unionbankofindia.bank.in]}
+  - {name: Bank of India, keywords: [bankofindia, boi-], domains: [bankofindia.co.in, bankofindia.com, bankofindia.bank.in]}
+  - {name: Indian Bank, keywords: [indianbank], domains: [indianbank.in, indianbank.net.in, indianbank.bank.in]}
+  - {name: IndusInd Bank, keywords: [indusind], domains: [indusind.com, indusind.bank.in]}
+  - {name: Yes Bank, keywords: [yesbank], domains: [yesbank.in, yesbank.bank.in]}
+  - {name: IDFC FIRST Bank, keywords: [idfc], domains: [idfcfirstbank.com, idfcfirst.bank.in]}
+  - {name: Federal Bank, keywords: [federalbank], domains: [federalbank.co.in, federal.bank.in]}
+  - {name: AU Small Finance Bank, keywords: [aubank], domains: [aubank.in, au.bank.in]}
+  - {name: Central Bank of India, keywords: [centralbank], domains: [centralbankofindia.co.in, centralbank.bank.in]}
+  - {name: Indian Overseas Bank, keywords: [iobnet, iob-], domains: [iob.in, iob.bank.in]}
+  - {name: UCO Bank, keywords: [ucobank], domains: [ucobank.com, uco.bank.in]}
+  - {name: Bank of Maharashtra, keywords: [bankofmaharashtra, mahabank], domains: [bankofmaharashtra.in, mahabank.co.in, bankofmaharashtra.bank.in]}
+  - {name: India Post Payments Bank, keywords: [ippb, indiapost], domains: [ippbonline.com, indiapost.gov.in, ippbonline.bank.in]}
+  - {name: Airtel Payments Bank, keywords: [airtelbank, airtel], domains: [airtel.in, airtelbank.com, airtel.com]}
+  - {name: Paytm, keywords: [paytm], domains: [paytm.com, paytmbank.com, paytmmoney.com, paytm.in]}
+  # UPI and wallets
+  - {name: NPCI / BHIM, keywords: [npci, bhim], domains: [npci.org.in, bhimupi.org.in]}
+  - {name: PhonePe, keywords: [phonepe], domains: [phonepe.com]}
+  - {name: Google Pay, keywords: [googlepay, gpay], domains: [google.com, pay.google.com, g.co]}
+  - {name: Amazon Pay, keywords: [amazonpay, amazon], domains: [amazon.in, amazon.com, amzn.in, amzn.to, amazonpay.in]}
+  - {name: MobiKwik, keywords: [mobikwik], domains: [mobikwik.com]}
+  - {name: CRED, keywords: [cred-club, credclub], domains: [cred.club]}
+  - {name: Freecharge, keywords: [freecharge], domains: [freecharge.in]}
+  # Brokers and investment
+  - {name: Zerodha, keywords: [zerodha, kite-], domains: [zerodha.com, kite.trade]}
+  - {name: Groww, keywords: [groww], domains: [groww.in]}
+  - {name: Upstox, keywords: [upstox], domains: [upstox.com]}
+  - {name: Angel One, keywords: [angelone, angelbroking], domains: [angelone.in, angelbroking.com]}
+  - {name: 5paisa, keywords: [5paisa], domains: [5paisa.com]}
+  - {name: Motilal Oswal, keywords: [motilal], domains: [motilaloswal.com]}
+  - {name: SEBI, keywords: [sebi], domains: [sebi.gov.in, scores.sebi.gov.in, investor.sebi.gov.in, scores.gov.in]}
+  - {name: NSE, keywords: [nseindia], domains: [nseindia.com, nsdl.co.in]}
+  - {name: BSE, keywords: [bseindia], domains: [bseindia.com]}
+  - {name: NSDL, keywords: [nsdl], domains: [nsdl.co.in, nsdl.com, egov-nsdl.co.in, protean-tinpan.com]}
+  - {name: CDSL, keywords: [cdsl], domains: [cdslindia.com]}
+  - {name: LIC, keywords: [licindia, lic-], domains: [licindia.in, licindia.com]}
+  # Government and utilities
+  - {name: Income Tax Department, keywords: [incometax, income-tax, itr-refund], domains: [incometax.gov.in, incometaxindia.gov.in, gov.in]}
+  - {name: UIDAI / Aadhaar, keywords: [uidai, aadhaar, aadhar], domains: [uidai.gov.in, myaadhaar.uidai.gov.in, gov.in]}
+  - {name: EPFO, keywords: [epfo, epfindia], domains: [epfindia.gov.in, gov.in]}
+  - {name: RBI, keywords: [rbi-, rbiindia, reservebank], domains: [rbi.org.in, gov.in]}
+  - {name: Parivahan (e-challan), keywords: [parivahan, echallan, e-challan], domains: [parivahan.gov.in, gov.in]}
+  - {name: India Post, keywords: [indiapost], domains: [indiapost.gov.in, gov.in]}
+  - {name: National Cyber Crime Portal, keywords: [cybercrime], domains: [cybercrime.gov.in, gov.in]}
+  - {name: Sanchar Saathi, keywords: [sancharsaathi], domains: [sancharsaathi.gov.in, gov.in]}
+  - {name: DigiLocker, keywords: [digilocker], domains: [digilocker.gov.in, gov.in]}
+  - {name: IRCTC, keywords: [irctc], domains: [irctc.co.in]}
+  - {name: BESCOM, keywords: [bescom], domains: [bescom.co.in, bescom.karnataka.gov.in, gov.in]}
+  - {name: Tata Power, keywords: [tatapower], domains: [tatapower.com, tatapower-ddl.com]}
+  - {name: Adani Electricity, keywords: [adanielectricity], domains: [adanielectricity.com]}
+  - {name: Jio, keywords: [jio], domains: [jio.com, ril.com, jiomart.com, jiocinema.com, jiohotstar.com, jiofinance.com, jiofinancialservices.com]}
+  - {name: Vi (Vodafone Idea), keywords: [vodafone, myvi], domains: [myvi.in, vodafoneidea.com]}
+  - {name: BSNL, keywords: [bsnl], domains: [bsnl.co.in, bsnl.in]}
+  # Couriers and shopping
+  - {name: FedEx, keywords: [fedex], domains: [fedex.com]}
+  - {name: Blue Dart, keywords: [bluedart], domains: [bluedart.com]}
+  - {name: DHL, keywords: [dhl], domains: [dhl.com, dhl.co.in]}
+  - {name: Flipkart, keywords: [flipkart], domains: [flipkart.com, fkrt.it, fkrt.co]}
+  - {name: KBC / Sony, keywords: [kbc, kaunbanegacrorepati], domains: [sonyliv.com, setindia.com]}
