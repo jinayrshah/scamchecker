@@ -400,11 +400,13 @@ rules:
     reason: It offers instant loans with no documents or credit check, a common lure for illegal loan apps.
     any:
       - '\b(instant|quick|turant|5[- ]?min(ute)?s?|10[- ]?min(ute)?s?)\s+(personal )?(loan|lone|cash)\b'
+      - '\b(loan|lone)\W+(\w+\W+){0,6}(instantly|in minutes|turant)\b'
       - '\b(no|without|bina) (cibil|credit score|credit check|documents?|docs|kyc|paperwork)\b'
       - '(बिना दस्तावेज़?|तुरंत लोन)'
     examples:
       fire:
         - Instant loan in 5 minutes, no CIBIL check.
+        - Get personal loan up to Rs 5 lakh instantly. Apply now.
         - Bina documents ke turant loan paayein.
         - तुरंत लोन पाएं
       no_fire:
@@ -565,6 +567,8 @@ rules:
       - '\b(part[- ]time|work from home|online) (job|work|task)\W+(\w+\W+){0,8}(earn|daily|salary|income|rs|₹)'
       - '\b(daily|simple|easy) tasks?\W+(\w+\W+){0,6}(earn|rs|₹|commission)'
       - '\b(ghar baithe|ghar se)\s+(kamaye|kamao|kamai|paise kamaye)'
+      - '\bwork from home\W+(\w+\W+){0,3}earn\b'
+      - '\bearn\W+(rs\.?|inr|₹)\s?[\d,]+\W+(daily|per day|a day|every day|roz)\b'
       - '\b(merchant|prepaid|premium|vip|paid) tasks?\b'
       - '\btasks?\W+(\w+\W+){0,6}(withdraw|commission|deposit)'
       - '\bearn\W+(\w+\W+){0,6}(for every|per|each) (like|follow|review|task|video|page|rating|post)'
@@ -574,6 +578,7 @@ rules:
       fire:
         - Part time job! Like YouTube videos and earn Rs 3000 daily.
         - Ghar baithe kamaye 5000 roz, sirf 30 minute.
+        - Work from home and earn Rs 5000 daily. Limited vacancies available.
         - घर बैठे कमाएं
       no_fire:
         - We are hiring a full-time accountant. Apply on our careers page.
@@ -852,3 +857,51 @@ rules:
       no_fire:
         - Transfer money to your savings account using NEFT.
         - Your account is secure with two-factor login.
+
+  # ------------------------------------------- added 2026-12-11 from public scam patterns
+  - id: tax_refund_lure
+    family: generic
+    weight: 1.5
+    reason: It says you are eligible for an income tax refund and asks you to claim it. The tax department never asks you to claim refunds through a message; refunds go to your bank on their own.
+    any:
+      - '\beligible for (an |a )?(income[- ]?tax |it |tax )refund\b'
+      - '\b(claim|apply for|verify)\W+(\w+\W+){0,4}(income[- ]?tax|it|tax) refund\b'
+      - '\b(income[- ]?tax|it) refund of (rs\.?|inr|₹)\s?[\d,]+\W+(\w+\W+){0,6}(click|link|submit|verify|update)'
+    examples:
+      fire:
+        - You are eligible for an income tax refund of Rs 15,000.
+        - Claim your income tax refund now by verifying your account details.
+      no_fire:
+        - Your income tax refund of Rs 15,000 has been credited to your account.
+        - Your ITR for AY 2026-27 has been processed.
+
+  - id: received_click_to_claim
+    family: upi
+    weight: 2
+    reason: It says money has arrived for you but you must click a link to claim it. Real payments land in your account without any link.
+    any:
+      - '\b(received|credited|sent you|won)\W+(\w+\W+){0,10}(click|tap|open)\W+(\w+\W+){0,3}(to )?(claim|accept|receive|collect|redeem)\b'
+      - '\b(claim|accept|collect)\W+(\w+\W+){0,3}(the )?(payment|money|amount)\W+(\w+\W+){0,4}(link|click|tap)'
+    examples:
+      fire:
+        - You received Rs 10,000 in your UPI account. Click here to claim.
+        - Rs 2,500 has been credited for you. Tap the link to receive it.
+      no_fire:
+        - You have received Rs 500 from Rahul via UPI.
+        - Rs 2,500 has been credited to your account ending 1234.
+
+  - id: parcel_address_link
+    family: generic
+    weight: 1.5
+    reason: It says your parcel needs an address confirmation or redelivery through a link. India Post and courier companies do not ask you to update your address through SMS links.
+    any:
+      - '(parcel|package|shipment|delivery|courier)\W+(\w+\W+){0,12}(address (confirmation|update|details)|incomplete address|update (your )?address|reschedule|redelivery)\W+(\w+\W+){0,8}(click|tap|link|https?://|pay)'
+      - '(click|tap)\W+(\w+\W+){0,3}(to )?(reschedule|confirm (your )?address|update (your )?address)'
+      - '(parcel|package|shipment)\W+(\w+\W+){0,8}(warehouse)\W+(\w+\W+){0,10}(update|confirm)\W+(\w+\W+){0,3}address'
+    examples:
+      fire:
+        - Your parcel is waiting for address confirmation. Click here to reschedule delivery.
+        - The package has arrived at the warehouse. Update your address details within 24 hours.
+      no_fire:
+        - Your Amazon package will be delivered today.
+        - Your order has shipped and will arrive on Monday.

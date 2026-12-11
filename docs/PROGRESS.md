@@ -23,6 +23,24 @@ Defaults chosen so work could continue. Each can be changed.
 | Python version | 3.12 (CI), 3.13 also works | `pyproject.toml` |
 | python-telegram-bot | v22 (plan said v21; v22 is current) | `pyproject.toml` |
 
+## Live status (2026-12-11)
+
+- **Live** on Render free: https://scamchecker-hh8y.onrender.com (`/health/deep`: db ok, bot ok).
+  Bot: @check4Scam_bot. Turso, Gemini, Groq, Safe Browsing and Sentry keys are set in Render.
+  First real Telegram test (SBI KYC + .xyz link) returned "Likely scam" with correct reasons.
+- Deploy fixes: #9 accept Turso's `libsql://` URL as printed; #10 Telegram rejects Render's
+  generated webhook secret characters, so the app sends a sha256 hex of it.
+- Registry refresh runs in GitHub Actions (also on pushes touching ingest code, #11).
+  SEBI is reachable from Actions and intmIds 13 (IA) and 14 (RA) are confirmed (site reports
+  1,116 IA and 2,477 RA). Page 1 loads (49 rows) but the listing's next-page endpoint
+  (`ajax/other/getintmfpiinfo.jsp`) answers `530 BLOCKED` to the job (#12). With fewer than
+  500 rows the "not SEBI-registered" signal stays off, so nothing is wrongly flagged.
+- New `eval/public_patterns_v1.jsonl` (14 messages paraphrased from public scam advisories,
+  PIB Fact Check and scamdekho.in). Rules alone caught 9/14; three new rules
+  (`tax_refund_lure`, `received_click_to_claim`, `parcel_address_link`) and wider loan/job
+  patterns bring it to 14/14 with no new false alarms (eval_v1 98%/100%, holdout 76.7%/95.8%).
+  These are not real forwarded messages; the real-message eval (item 9 below) is still open.
+
 ## Stages
 
 ### Stage 6: Deploy and beta (code done; not deployed)
@@ -186,6 +204,9 @@ Verified: `uv run pytest` passes and CI is green on the PR. The /start handler i
 a mocked update. Not verified: running against real Telegram (needs a bot token).
 
 ## Needs from Bhagya (morning list)
+
+Items 1-8 are done (2026-12-11). Still open: revoke and replace the bot token (it was visible
+in a shared screenshot), the SEBI full list (item 10), real messages (item 9), item 11.
 
 Accounts and keys (all free; I did not sign up for anything):
 1. Telegram bot token from @BotFather, and the bot name and username (suggested display name
