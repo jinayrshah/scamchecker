@@ -3,6 +3,11 @@ sebi:
   # Recognised intermediaries listing. intmId values are from memory and must be confirmed
   # by opening https://www.sebi.gov.in/intermediaries.html -> Recognised Intermediaries.
   list_url: "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId={intm_id}"
+  # The listing shows 25 records per page; later pages come from this AJAX endpoint (POST,
+  # form fields as the site's own "next page" links send them). Confirmed reachable from
+  # GitHub Actions on 2026-12-11 (page 1: 24 IA and 25 RA rows).
+  page_url: "https://www.sebi.gov.in/sebiweb/ajax/other/getintmfpiinfo.jsp"
+  max_pages: 400
   categories:
     - {intm_id: 13, category: Investment Adviser}
     - {intm_id: 14, category: Research Analyst}
