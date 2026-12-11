@@ -14,8 +14,11 @@ import html as htmllib
 import logging
 import re
 from pathlib import Path
+from typing import Any
 
-from scamchecker.ingest.common import fetch_text, guarded_replace, sources
+import httpx
+
+from scamchecker.ingest.common import USER_AGENT, fetch_text, guarded_replace, sources
 from scamchecker.storage.db import SebiIntermediary, default_engine, init_db
 
 log = logging.getLogger(__name__)
@@ -69,14 +72,70 @@ def parse_sebi_csv(path: Path) -> list[SebiIntermediary]:
     return rows
 
 
+_TOTAL = re.compile(r"of\s+([\d,]+)\s+records", re.I)
+
+
+def page_form(intm_id: int, page: int) -> dict[str, str]:
+    """Form fields the SEBI listing's own pagination links POST."""
+    return {
+        "nextValue": str(page),
+        "next": "n",
+        "intmId": str(intm_id),
+        "contPer": "",
+        "name": "",
+        "regNo": "",
+        "email": "",
+        "location": "",
+        "exchange": "",
+        "affiliate": "",
+        "alp": "",
+        "doDirect": str(page),
+        "intmIds": "",
+    }
+
+
+def total_records(page: str) -> int | None:
+    m = _TOTAL.search(" ".join(_text_lines(page)))
+    return int(m.group(1).replace(",", "")) if m else None
+
+
+def fetch_category(
+    client: httpx.Client, cfg: dict[str, Any], intm_id: int, category: str
+) -> list[SebiIntermediary]:
+    first = fetch_text(cfg["list_url"].format(intm_id=intm_id))
+    total = total_records(first)
+    out = {r.reg_no: r for r in parse_sebi_html(first, category)}
+    stale = 0
+    for page in range(int(cfg.get("max_pages", 400))):
+        if total is not None and len(out) >= total:
+            break
+        try:
+            resp = client.post(cfg["page_url"], data=page_form(intm_id, page))
+            resp.raise_for_status()
+        except httpx.HTTPError as e:
+            log.warning("SEBI %s page %d failed: %s", category, page, e)
+            break
+        new = [r for r in parse_sebi_html(resp.text, category) if r.reg_no not in out]
+        if total is None:
+            total = total_records(resp.text)
+        if not new:
+            stale += 1
+            if stale >= 2:  # page 0 may repeat page 1; two empty pages in a row means done
+                break
+            continue
+        stale = 0
+        out.update({r.reg_no: r for r in new})
+    log.info("SEBI %s: %d rows (site says %s)", category, len(out), total)
+    return list(out.values())
+
+
 def fetch_all() -> list[SebiIntermediary]:
     cfg = sources()["sebi"]
     rows: list[SebiIntermediary] = []
-    for cat in cfg["categories"]:
-        url = cfg["list_url"].format(intm_id=cat["intm_id"])
-        parsed = parse_sebi_html(fetch_text(url), cat["category"])
-        log.info("SEBI %s: %d rows from %s", cat["category"], len(parsed), url)
-        rows += parsed
+    headers = {"User-Agent": USER_AGENT, "X-Requested-With": "XMLHttpRequest"}
+    with httpx.Client(timeout=60.0, headers=headers, follow_redirects=True) as client:
+        for cat in cfg["categories"]:
+            rows += fetch_category(client, cfg, cat["intm_id"], cat["category"])
     return rows
 
 
