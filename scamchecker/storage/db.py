@@ -74,9 +74,20 @@ class Feedback(SQLModel, table=True):
     created_at: datetime = Field(default_factory=_now)
 
 
+def normalize_db_url(url: str) -> str:
+    """Accept the URL exactly as `turso db show --url` prints it (libsql://host)."""
+    url = url.strip()
+    for prefix in ("libsql://", "https://"):
+        if url.startswith(prefix):
+            url = "sqlite+libsql://" + url[len(prefix) :]
+            if "secure=" not in url:
+                url += ("&" if "?" in url else "?") + "secure=true"
+    return url
+
+
 def make_engine(url: str | None = None, auth_token: str | None = None) -> Engine:
     s = get_settings()
-    url = url or s.database_url
+    url = normalize_db_url(url or s.database_url)
     token = auth_token if auth_token is not None else s.turso_auth_token
     connect_args: dict[str, object] = {}
     if url.startswith("sqlite+libsql") and token:
