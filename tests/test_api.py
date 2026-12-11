@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -53,7 +54,9 @@ def test_webhook_registered_and_secret_checked(env: FakeRequest) -> None:
     with TestClient(api.app) as c:
         hooks = env.sent("setWebhook")
         assert hooks and hooks[0]["url"] == "https://example.onrender.com/telegram/webhook"
-        assert hooks[0]["secret_token"] == "s3cret"
+        token = api.webhook_token("s3cret")
+        assert hooks[0]["secret_token"] == token
+        assert re.fullmatch(r"[A-Za-z0-9_-]{1,256}", token)
         upd = {
             "update_id": 1,
             "message": {"message_id": 1, "date": 0, "chat": CHAT, "from": USER, "text": SCAM},
@@ -61,7 +64,7 @@ def test_webhook_registered_and_secret_checked(env: FakeRequest) -> None:
         assert c.post("/telegram/webhook", json=upd).status_code == 403
         bad = {"X-Telegram-Bot-Api-Secret-Token": "nope"}
         assert c.post("/telegram/webhook", json=upd, headers=bad).status_code == 403
-        ok = {"X-Telegram-Bot-Api-Secret-Token": "s3cret"}
+        ok = {"X-Telegram-Bot-Api-Secret-Token": token}
         assert c.post("/telegram/webhook", json=upd, headers=ok).json() == {"ok": True}
         replies = env.sent("sendMessage")
         assert replies and "Likely scam" in replies[-1]["text"]
@@ -82,7 +85,7 @@ def test_state_survives_restart(env: FakeRequest) -> None:
             "entities": [{"type": "bot_command", "offset": 0, "length": 7}],
         },
     }
-    ok = {"X-Telegram-Bot-Api-Secret-Token": "s3cret"}
+    ok = {"X-Telegram-Bot-Api-Secret-Token": api.webhook_token("s3cret")}
     with TestClient(api.app) as c:
         c.post("/telegram/webhook", json=upd, headers=ok)
     with TestClient(api.app) as c:  # "restart": new lifespan, same DATABASE_URL
