@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import html
 import logging
@@ -20,7 +21,7 @@ from telegram.ext import (
 )
 
 from scamchecker.adapters.ratelimit import RateLimiter
-from scamchecker.core import explain, pipeline
+from scamchecker.core import explain, pipeline, vision
 from scamchecker.core.extract import extract
 from scamchecker.core.models import Verdict, VerdictLevel
 from scamchecker.settings import get_settings
@@ -31,8 +32,9 @@ log = logging.getLogger(__name__)
 START_TEXT = (
     "Hi! I check messages for signs of scams common in India: fake investment advisers, "
     "illegal loan apps, KYC and account-block messages, and UPI payment tricks.\n\n"
-    "Forward me a suspicious message, or paste a link, UPI ID, phone number, app name or "
-    "SEBI registration number. I'll reply with a verdict and the reasons.\n\n"
+    "Forward me a suspicious message or send a screenshot of it, or paste a link, UPI ID, "
+    "phone number, app name or SEBI registration number. I'll reply with a verdict and the "
+    "reasons.\n\n"
     'I never call anything "safe". I\'m an automated checker and can be wrong, so always '
     "verify through official channels before paying anyone.\n\n"
     "Commands: /help /privacy /delete"
@@ -41,6 +43,8 @@ START_TEXT = (
 HELP_TEXT = (
     "How to use me:\n"
     "• Forward any message you're unsure about, or paste its text.\n"
+    "• Or send a screenshot, or a photo of a QR code: I read the text and decode UPI QR "
+    "codes to show who a payment would go to.\n"
     "• Or send just a link, UPI ID (name@bank), phone number, app name or SEBI number.\n"
     "• /check <text> checks text; reply /check to a message to check that message.\n"
     '• /report: reply /report to a message (or tap "Report as scam") to report it. '
@@ -59,13 +63,24 @@ PRIVACY_TEXT = (
     "(Google Gemini, or Groq as backup) with phone numbers, UPI IDs, account, card, Aadhaar "
     "and PAN numbers masked first. These are free tiers, and the provider may use the text "
     "to improve its products. Links are checked with Google Safe Browsing.\n\n"
+    "Screenshots are read on our own server and are not stored or sent to any AI model; "
+    "only the text read from them is checked, as above.\n\n"
     "Send /delete to erase all checks, feedback and reports linked to you."
 )
 
 NO_TEXT_REPLY = (
-    "I can only check text for now. Please paste the message text, or send the link, "
-    "UPI ID, phone number or app name. (Screenshots are coming later.)"
+    "I can check text, screenshots and photos of QR codes. Voice notes and videos aren't "
+    "supported yet. Please paste the message text or send a screenshot."
 )
+IMAGE_UNREADABLE_REPLY = (
+    "I couldn't read any text or QR code in that image. Please send a clearer screenshot, "
+    "or paste the message text."
+)
+IMAGE_TOO_BIG_REPLY = "That image is too large. Please send a screenshot under 10 MB."
+IMAGE_NOTE = "<i>I read this from your image. Reading screenshots can miss words.</i>"
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+# Render's free instance has 512 MB; one Tesseract run peaks around 100-150 MB.
+_OCR_SLOTS = asyncio.Semaphore(2)
 TOO_LONG_REPLY = (
     "That message is too long for me to check ({n} characters, limit {limit}). "
     "Please send the part with the link, number or request for money."
@@ -119,7 +134,14 @@ def message_text(msg: Message | None) -> str:
     return (msg.text or msg.caption or "").strip()
 
 
-async def _run_check(update: Update, context: ContextTypes.DEFAULT_TYPE, text: str) -> None:
+async def _run_check(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE,
+    text: str,
+    *,
+    extra_html: str = "",
+    limit_checked: bool = False,
+) -> None:
     msg = update.effective_message
     user = update.effective_user
     if msg is None or user is None:
@@ -131,7 +153,7 @@ async def _run_check(update: Update, context: ContextTypes.DEFAULT_TYPE, text: s
     if len(text) > deps.max_chars:
         await msg.reply_text(TOO_LONG_REPLY.format(n=len(text), limit=deps.max_chars))
         return
-    if not deps.limiter.allow(user.id):
+    if not limit_checked and not deps.limiter.allow(user.id):
         await msg.reply_text(RATE_LIMIT_REPLY.format(limit=deps.limiter.limit))
         return
     await context.bot.send_chat_action(chat_id=msg.chat_id, action=ChatAction.TYPING)
@@ -144,8 +166,11 @@ async def _run_check(update: Update, context: ContextTypes.DEFAULT_TYPE, text: s
             check_id = deps.repo.record_check(user.id, text, verdict, latency)
         except Exception:  # noqa: BLE001 - storage trouble must not stop the reply
             log.exception("could not store check")
+    body = render_html(verdict)
+    if extra_html:
+        body = f"{body}\n\n{extra_html}"
     await msg.reply_text(
-        render_html(verdict),
+        body,
         parse_mode=ParseMode.HTML,
         reply_markup=verdict_keyboard(check_id),
         do_quote=True,
@@ -181,6 +206,45 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         await msg.reply_text(NO_TEXT_REPLY)
         return
     await _run_check(update, context, text)
+
+
+async def on_image(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Screenshots and photos (sent as photo or as an image file)."""
+    msg = update.effective_message
+    user = update.effective_user
+    if msg is None or user is None:
+        return
+    deps = _deps(context)
+    if user.id in deps.blocked:
+        return
+    if msg.photo:
+        media = msg.photo[-1]
+    elif msg.document and (msg.document.mime_type or "").startswith("image/"):
+        media = msg.document  # type: ignore[assignment]
+    else:
+        await msg.reply_text(NO_TEXT_REPLY)
+        return
+    if (media.file_size or 0) > MAX_IMAGE_BYTES:
+        await msg.reply_text(IMAGE_TOO_BIG_REPLY)
+        return
+    if not deps.limiter.allow(user.id):  # before OCR, which is the expensive part
+        await msg.reply_text(RATE_LIMIT_REPLY.format(limit=deps.limiter.limit))
+        return
+    await context.bot.send_chat_action(chat_id=msg.chat_id, action=ChatAction.TYPING)
+    data = bytes(await (await media.get_file()).download_as_bytearray())
+    async with _OCR_SLOTS:
+        image = await asyncio.to_thread(vision.read_image, data)
+    caption = (msg.caption or "").strip()
+    text = "\n".join(t for t in (caption, image.text) if t)
+    if image.empty and not caption:
+        await msg.reply_text(IMAGE_UNREADABLE_REPLY)
+        return
+    extra = [html.escape(u.summary) for u in image.upi]
+    if not image.empty:
+        extra.append(IMAGE_NOTE)
+    await _run_check(
+        update, context, text[: deps.max_chars], extra_html="\n".join(extra), limit_checked=True
+    )
 
 
 async def on_non_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -304,6 +368,7 @@ def register_handlers(app: Application, deps: BotDeps) -> None:  # type: ignore[
     app.add_handler(CommandHandler("report", report_cmd))
     app.add_handler(CommandHandler("delete", delete_cmd))
     app.add_handler(CallbackQueryHandler(on_button))
+    app.add_handler(MessageHandler(filters.PHOTO | filters.Document.IMAGE, on_image))
     app.add_handler(MessageHandler((filters.TEXT | filters.CAPTION) & ~filters.COMMAND, on_message))
     app.add_handler(MessageHandler(~filters.COMMAND & ~filters.StatusUpdate.ALL, on_non_text))
     app.add_error_handler(on_error)

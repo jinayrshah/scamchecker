@@ -905,3 +905,33 @@ rules:
       no_fire:
         - Your Amazon package will be delivered today.
         - Your order has shipped and will arrive on Monday.
+
+  # ------------------------------------------------------ images and QR codes (Stage 7)
+  # Decoded QR codes reach the rules as a line "QR code: <contents>".
+  - id: qr_upi_pay_to_receive
+    family: upi
+    weight: 3
+    hard: true
+    reason: The image has a UPI payment QR code, but the message says scanning it gets you money. Scanning a UPI QR code always sends money from your account; it can never pay you.
+    all:
+      - ['QR code: upi://(pay|mandate)\b']
+      - ['\b(receive|get|claim|refund|cashback|prize|reward|won|winning|credit(ed)?|lottery|kyc|verify|verification|activate|milenge|milega|prapt)\b', '(प्राप्त|इनाम|रिफंड|कैशबैक)']
+    examples:
+      fire:
+        - "Scan this QR to receive your Rs 5000 cashback\nQR code: upi://pay?pa=offer.desk@ybl&am=5000"
+        - "Refund ke liye QR scan karein\nQR code: upi://pay?pa=refund@okaxis&pn=Support"
+      no_fire:
+        - "Sharma General Store\nQR code: upi://pay?pa=sharmastore@okhdfcbank&pn=Sharma%20Store"
+        - Scan the QR on the poster to receive the event schedule.
+
+  - id: qr_unknown_link
+    family: generic
+    weight: 0.5
+    reason: The image has a QR code that opens a web link. Check the link before opening it.
+    any:
+      - 'QR code: https?://'
+    examples:
+      fire:
+        - "QR code: https://bit.ly/claim-now"
+      no_fire:
+        - "Visit https://sbi.co.in for details."

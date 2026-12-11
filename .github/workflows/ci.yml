@@ -13,6 +13,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
+      - name: Tesseract OCR for the screenshot tests
+        run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr tesseract-ocr-hin
       - run: uv sync
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -34,4 +36,4 @@ jobs:
           docker logs sc
           exit 1
       - name: Turso driver is installed in the image
-        run: docker run --rm scamchecker:ci python -c "import sqlalchemy_libsql, sentry_sdk; print('ok')"
+        run: docker run --rm scamchecker:ci python -c "import sqlalchemy_libsql, sentry_sdk, zxingcpp, pytesseract; print(pytesseract.get_tesseract_version(), pytesseract.get_languages())"

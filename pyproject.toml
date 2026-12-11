@@ -15,6 +15,9 @@ dependencies = [
     "sqlmodel>=0.0.50",
     "rapidfuzz>=3.14.7",
     "sentry-sdk>=2.0",
+    "zxing-cpp>=3.2.2",
+    "pillow>=13.0.0",
+    "pytesseract>=0.3.13",
 ]
 
 [project.optional-dependencies]

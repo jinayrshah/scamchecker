@@ -63,8 +63,16 @@ async def test_manual_script(bot: Harness) -> None:
     # 10
     assert "too long" in (await bot.send("x" * 4500))[0]["text"]
     # 11
-    photo = [{"file_id": "p", "file_unique_id": "u", "width": 1, "height": 1}]
-    assert "only check text" in (await bot.send(None, photo=photo))[0]["text"]
+    sticker = {
+        "file_id": "s",
+        "file_unique_id": "u",
+        "width": 1,
+        "height": 1,
+        "is_animated": False,
+        "is_video": False,
+        "type": "regular",
+    }
+    assert "Voice notes and videos" in (await bot.send(None, sticker=sticker))[0]["text"]
     # 12
     assert "erased" in (await bot.send("/delete"))[0]["text"]
     assert "nothing stored" in (await bot.send("/delete"))[0]["text"]

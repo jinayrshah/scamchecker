@@ -17,7 +17,9 @@ a fake Telegram server, so a failure there means the manual run will fail too.
 | 8 | Reply `/check` to message 5 | Same verdict as message 5 |
 | 9 | Tap 🚩 Report as scam on message 3's verdict | "Thanks for reporting…", saved items count, 1930 and Sanchar Saathi |
 | 10 | A 4,500-character message | "too long" reply with the limit |
-| 11 | A sticker or a photo without caption | "I can only check text for now…" |
+| 11 | A sticker or a voice note | "I can check text, screenshots and photos of QR codes. Voice notes and videos aren't supported yet…" |
+| 11a | A screenshot of a scam SMS (e.g. a KYC or electricity-bill message) | Same verdict as the pasted text, plus "I read this from your image" |
+| 11b | A photo of a UPI QR code with the caption "scan to receive cashback" | "Likely scam", and a line "UPI payment QR: scanning it sends ₹… from your account to …" |
 | 12 | `/delete` | "Done. I erased N stored records…"; sending `/delete` again says nothing stored |
 
 Also check: `/privacy` text, typing indicator while checking, 21st check in an hour gets the
