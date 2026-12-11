@@ -5,6 +5,8 @@ FakeRequest stands in for Telegram's servers, so every handler runs end to end
 """
 
 import json
+import shutil
+import sys
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -24,10 +26,15 @@ USER = {"id": 42, "is_bot": False, "first_name": "Asha"}
 CHAT = {"id": 42, "type": "private"}
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from render_screenshot import render  # noqa: E402
+
+
 class FakeRequest(BaseRequest):
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict[str, Any]]] = []
         self._mid = 1000
+        self.files: dict[str, bytes] = {}
 
     async def initialize(self) -> None: ...
     async def shutdown(self) -> None: ...
@@ -40,10 +47,15 @@ class FakeRequest(BaseRequest):
         self, url: str, method: str, request_data: RequestData | None = None, *a: Any, **k: Any
     ) -> tuple[int, bytes]:
         name = url.rsplit("/", 1)[-1]
+        if "/file/bot" in url:
+            return 200, self.files[name]
         params = request_data.parameters if request_data else {}
         self.calls.append((name, dict(params)))
         if name == "getMe":
             result: Any = BOT_USER
+        elif name == "getFile":
+            fid = str(params["file_id"])
+            result = {"file_id": fid, "file_unique_id": fid, "file_path": f"photos/{fid}"}
         elif name in ("sendMessage", "editMessageReplyMarkup"):
             self._mid += 1
             result = {
@@ -257,7 +269,7 @@ async def test_no_checkable_content(bot: Harness) -> None:
             "type": "regular",
         },
     )
-    assert "only check text" in out[0]["text"]
+    assert "Voice notes and videos" in out[0]["text"]
 
 
 async def test_rate_limit(tmp_path: Path) -> None:
@@ -283,3 +295,44 @@ def test_user_hash_is_salted() -> None:
     a = Repo(make_engine("sqlite://", ""), "s1").user_hash(42)
     b = Repo(make_engine("sqlite://", ""), "s2").user_hash(42)
     assert a != b and "42" not in a
+
+
+def _photo(fid: str, size: int = 1000) -> list[dict[str, Any]]:
+    return [{"file_id": fid, "file_unique_id": fid, "width": 720, "height": 400, "file_size": size}]
+
+
+@pytest.mark.skipif(shutil.which("tesseract") is None, reason="no tesseract")
+async def test_screenshot_is_checked(bot: Harness) -> None:
+    bot.req.files["shot1"] = render(
+        "Dear customer your SBI KYC is expired, account will be blocked today. "
+        "Update now: http://sbi-kyc-update.xyz"
+    )
+    out = await bot.send(None, photo=_photo("shot1"))
+    assert "Likely scam" in out[-1]["text"]
+    assert "read this from your image" in out[-1]["text"]
+
+
+async def test_qr_photo_shows_payment_summary(
+    bot: Harness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scamchecker.core import vision
+
+    monkeypatch.setattr(vision, "ocr", lambda img: "Scan to receive your cashback")
+    bot.req.files["qr1"] = render("", qr="upi://pay?pa=cash.back@ybl&am=999")
+    out = await bot.send(None, photo=_photo("qr1"))
+    text = out[-1]["text"]
+    assert "Likely scam" in text
+    assert "sends ₹999 from your account" in text
+
+
+async def test_unreadable_and_oversized_images(
+    bot: Harness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scamchecker.core import vision
+
+    monkeypatch.setattr(vision, "ocr", lambda img: "")
+    bot.req.files["blank"] = render("")
+    out = await bot.send(None, photo=_photo("blank"))
+    assert "couldn't read" in out[-1]["text"]
+    out = await bot.send(None, photo=_photo("huge", size=50 * 1024 * 1024))
+    assert "too large" in out[-1]["text"]

@@ -43,6 +43,33 @@ Defaults chosen so work could continue. Each can be changed.
 
 ## Stages
 
+### Stage 7: Screenshots and QR codes (done, not yet tested with real screenshots)
+
+Built: `core/vision.py` reads images on our own server. Tesseract OCR (English + Hindi) turns
+a screenshot into text, and wrapped lines are re-joined so phrases split by the layout still
+match the rules. zxing-cpp decodes QR codes, and `upi://pay` links are parsed into payee,
+name and amount. The bot accepts photos and image files (10 MB cap, rate limit checked before
+OCR, at most 2 OCR runs at once for Render's 512 MB). The reply adds "I read this from your
+image" and, for UPI QR codes, who a scan would pay and how much. New rules:
+`qr_upi_pay_to_receive` (hard: a payment QR presented as a way to receive money) and
+`qr_unknown_link`. /start, /help and /privacy mention screenshots. Dockerfile and CI install
+Tesseract.
+
+Decision taken without Bhagya: **OCR runs locally instead of sending images to Gemini.**
+The plan suggested Gemini's image input, but images can't be masked, and the free tier may use
+inputs for training, which would break the masking rule for phone numbers, UPI IDs and
+account numbers in screenshots. Gemini vision can be added later behind a setting if real
+screenshots show OCR isn't good enough (e.g. photos of screens, handwriting).
+
+Evaluation (`scripts/evaluate_images.py`, written to `docs/EVAL_IMAGES.md`): 224 eval messages
+(160 scam, 64 genuine; Devanagari skipped, no font bundled) rendered as synthetic chat
+screenshots, one in three in dark mode. Screenshot recall 151/160 (94.4%), identical to the
+same messages as text; false alarms 1/64 in both. About 0.2 s per image here.
+
+Not done: APK package-name check against the RBI app list (no RBI list loaded yet; the
+existing `apk_link` rule still fires on APK links); voice notes (stretch goal). Not yet
+verified on real screenshots or on Render's free instance memory.
+
 ### Stage 6: Deploy and beta (code done; not deployed)
 
 Built: webhook mode in `api.py` (FastAPI lifespan starts the bot without a poller, registers
@@ -236,4 +263,4 @@ stays public, synthetic eval sets kept alongside real ones.
 
 ## Next stage
 
-MVP code is complete. Next: go live (items above), then Stage 7 (screenshots and QR codes).
+Next: real screenshots and messages from Bhagya to verify Stages 5 and 7, then Stage 8 (replies in Indian languages).
