@@ -34,6 +34,16 @@ def _init_sentry() -> None:
     log.info("Sentry enabled")
 
 
+def webhook_token(secret: str) -> str:
+    """Telegram allows only A-Z a-z 0-9 _ - in secret_token; Render's generated values may not
+    fit. Derive a safe token from whatever secret is configured."""
+    if not secret:
+        return ""
+    import hashlib
+
+    return hashlib.sha256(secret.encode()).hexdigest()
+
+
 def webhook_url() -> str:
     s = get_settings()
     base = (s.public_url or s.render_external_url).rstrip("/")
@@ -58,7 +68,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if url and s.telegram_webhook_secret:
             await tg.bot.set_webhook(
                 url,
-                secret_token=s.telegram_webhook_secret,
+                secret_token=webhook_token(s.telegram_webhook_secret),
                 allowed_updates=["message", "edited_message", "callback_query"],
                 drop_pending_updates=False,
             )
@@ -110,7 +120,7 @@ async def telegram_webhook(
     tg = getattr(request.app.state, "tg", None)
     if tg is None:
         raise HTTPException(status_code=503, detail="bot not configured")
-    expected = s.telegram_webhook_secret
+    expected = webhook_token(s.telegram_webhook_secret)
     if not expected or not hmac.compare_digest(x_telegram_bot_api_secret_token or "", expected):
         raise HTTPException(status_code=403, detail="bad secret")
     data = await request.json()
